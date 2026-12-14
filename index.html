@@ -283,7 +283,7 @@ body.preview .pv-bottom{display:flex}
         </svg>
       </div>
       <span class="legend"><i class="lg-front"></i>前面<i class="lg-back"></i>背面<i class="lg-ghost"></i>ベッド貫通部</span>
-      <span class="version" aria-label="バージョン41、2026年12月14日更新">v41・2026-12-14更新</span>
+      <span class="version" aria-label="バージョン47、2026年12月14日更新">v47・2026-12-14更新</span>
       <div class="custom-ctl" aria-label="カスタム肢位の保存と呼び出し">
         <button class="custom-btn" data-slot="1" type="button" aria-pressed="false">カスタム1<span class="slot-dot" aria-hidden="true"></span></button>
         <button class="custom-btn" data-slot="2" type="button" aria-pressed="false">カスタム2<span class="slot-dot" aria-hidden="true"></span></button>
@@ -382,7 +382,11 @@ var AXES=[
     つまみ位置だけが跳び、横の数値と食い違って見えるため。実際に設定
     できる範囲は axisLimits / clampV が測定法どおりに制限する */
  {key:'shRot',group:'shoulder',name:'外旋／内旋',min:-80,max:90,pos:'外旋',neg:'内旋',zero:'中立',targetLo:15,targetHi:25},
- {key:'shHoriz',group:'shoulder',name:'水平屈曲／伸展',min:-30,max:135,pos:'水平屈曲',neg:'水平伸展',zero:'中立'},
+ /* 水平屈曲／伸展は独立した軸ではなく、腕の挙上面の向きを屈曲・外転の
+    成分から逆算した表示（deriveShHoriz）。測定の参考可動域は肩90°外転位で
+    水平屈曲135°・水平伸展30°だが、挙上面そのものは全周を向き得るため
+    目盛りは −180〜180° に広げ、範囲外の表示は面の向きとして読む */
+ {key:'shHoriz',group:'shoulder',name:'水平屈曲／伸展',min:-180,max:180,pos:'水平屈曲',neg:'水平伸展',zero:'中立'},
  {key:'elbow',group:'elbow',name:'肘 屈曲／伸展',min:-5,max:145,pos:'屈曲',neg:'伸展',zero:'伸展位',targetLo:85,targetHi:95},
  {key:'forearm',group:'elbow',name:'前腕 回外／回内',min:-90,max:90,pos:'回外',neg:'回内',zero:'中間位',targetLo:-5,targetHi:5},
  {key:'wristFlex',group:'wrist',name:'背屈／掌屈',min:-90,max:70,pos:'背屈',neg:'掌屈',zero:'中間位',targetLo:10,targetHi:20},
@@ -405,17 +409,17 @@ var AXIS_INFO={
  neckFlex:{joint:'頸部',base:'肩峰を通る床への垂直線',move:'外耳孔と頭頂を結ぶ線',note:'頭部・体幹の側面で測定。原則として腰かけ座位'},
  neckRot:{joint:'頸部',base:'両側の肩峰を結ぶ線への垂直線',move:'鼻梁と後頭結節を結ぶ線',note:'腰かけ座位で測定'},
  neckLat:{joint:'頸部',base:'第7頚椎棘突起と第1仙椎の棘突起を結ぶ線',move:'頭頂と第7頚椎棘突起を結ぶ線',note:'体幹の背面で測定。腰かけ座位'},
- shFlex:{joint:'肩関節',base:'肩峰を通る床への垂直線（立位・座位）',move:'上腕骨',note:'0°の境界を越えて屈曲／伸展に入るたび前腕を中間位へ連動（外転90°以上では回外90°を優先）。体幹を固定し脊柱の前後屈に注意'},
- shAbd:{joint:'肩関節',base:'肩峰を通る床への垂直線（立位・座位）',move:'上腕骨',note:'外転90°の境界を上向きに越えるたび前腕を回外90°へ、下向きに越えるたび中間位へ連動。内転（負方向）へ越えるたび、肩屈曲が20–45°の範囲外なら20°へ連動（内転は肩20°／45°屈曲位で0–75°、その他の検査法）'},
- shRot:{joint:'肩関節',base:'肘を通る前額面への垂直線',move:'尺骨',note:'0°の境界を越えて外旋／内旋に入るたび肘90°屈曲・前腕中間位・肩屈曲0°へ連動し、外転は90°以上なら90°、未満なら0°にそろえる。主法は外旋60°／内旋80°まで、肩90°外転位（その他の検査法）では外旋90°／内旋70°まで範囲も連動'},
- shHoriz:{joint:'肩関節',base:'肩峰を通る矢状面への垂直線',move:'上腕骨',note:'肩関節90°外転位で測定するため、0°の境界を越えて水平屈曲／伸展に入るたび肩屈曲0°・外転90°・前腕回外90°へ連動'},
+ shFlex:{joint:'肩関節',base:'肩峰を通る床への垂直線（立位・座位）',move:'上腕骨',note:'外転・水平と連動表示。体幹固定、脊柱の前後屈に注意。前腕は中間位へ連動（外転90°以上は回外90°）'},
+ shAbd:{joint:'肩関節',base:'肩峰を通る床への垂直線（立位・座位）',move:'上腕骨',note:'屈曲・水平と連動表示。内転測定は肩20°／45°屈曲位・立位。外転90°を境に前腕回外90°／中間位へ連動'},
+ shRot:{joint:'肩関節',base:'肘を通る前額面への垂直線',move:'尺骨',note:'軸回旋で腕の向きは変わらない。主法は外旋60°／内旋80°、肩90°外転位では外旋90°／内旋70°'},
+ shHoriz:{joint:'肩関節',base:'肩峰を通る矢状面への垂直線',move:'上腕骨',note:'挙上面の向きの表示で、屈曲・外転と連動。参考可動域は肩90°外転位で水平屈曲135°・水平伸展30°'},
  elbow:{joint:'肘関節',base:'上腕骨',move:'橈骨',note:'前腕は回外位のため、0°の境界を越えて屈曲／伸展に入るたび前腕を回外90°へ連動'},
  forearm:{joint:'前腕',base:'上腕骨',move:'手指を伸展した手掌面',note:'肩の回旋が入らないよう、0°の境界を越えて回外／回内に入るたび肘を90°屈曲へ連動'},
  wristFlex:{joint:'手関節',base:'橈骨',move:'第2中手骨',note:'0°の境界を越えて背屈／掌屈に入るたび前腕を中間位へ連動（尺屈／橈屈中は回内位を優先）'},
  wristDev:{joint:'手関節',base:'前腕の中央線',move:'第3中手骨',note:'前腕を回内位で行うため、0°の境界を越えて尺屈／橈屈に入るたび前腕を回内90°へ連動'},
- hipFlex:{joint:'股関節',base:'体幹と平行な線',move:'大腿骨（大転子と大腿骨外顆の中心を結ぶ線）',note:'0°の境界を越えて屈曲に入るたび膝屈曲位へ（角度指定なし。膝伸展位なら膝30°へ連動）、伸展に入るたび膝伸展位（膝0°）へ連動。骨盤と脊柱を固定'},
- hipAbd:{joint:'股関節',base:'両側の上前腸骨棘を結ぶ線への垂直線',move:'大腿中央線（上前腸骨棘より膝蓋骨中心を結ぶ線）',note:'背臥位で骨盤を固定。下肢は外旋しないため、0°の境界を越えて外転／内転に入るたび股外旋を0°へ連動。内転時の反対側下肢の屈曲挙上は左右対称表示のため連動なし'},
- hipRot:{joint:'股関節',base:'膝蓋骨より下ろした垂直線',move:'下腿中央線（膝蓋骨中心より足関節内外果中央を結ぶ線）',note:'背臥位で股・膝関節を90°屈曲位にして行うため、0°の境界を越えて外旋／内旋に入るたび股90°・膝90°へ連動'},
+ hipFlex:{joint:'股関節',base:'体幹と平行な線',move:'大腿骨（大転子と大腿骨外顆の中心を結ぶ線）',note:'骨盤・脊柱を固定。屈曲に入ると膝屈曲位、伸展に入ると膝0°へ連動'},
+ hipAbd:{joint:'股関節',base:'両側の上前腸骨棘を結ぶ線への垂直線',move:'大腿中央線（上前腸骨棘より膝蓋骨中心を結ぶ線）',note:'背臥位で骨盤を固定。外転／内転に入ると股外旋0°へ連動'},
+ hipRot:{joint:'股関節',base:'膝蓋骨より下ろした垂直線',move:'下腿中央線（膝蓋骨中心より足関節内外果中央を結ぶ線）',note:'軸回旋で大腿の向きは変わらない。背臥位・股膝90°屈曲位で測定し、その肢位へ連動'},
  knee:{joint:'膝関節',base:'大腿骨',move:'腓骨（腓骨頭と外果を結ぶ線）',note:'屈曲は股関節屈曲位で行うため、0°の境界を越えて屈曲に入るたび、股0°以下なら股30°へ連動（股屈曲の角度指定なし）'},
  ankleFlex:{joint:'足関節',base:'矢状面における腓骨長軸への垂直線',move:'足底面',note:'膝関節屈曲位で行うため、0°の境界を越えて背屈／底屈に入るたび、膝0°なら膝30°へ連動（膝屈曲の角度指定なし）。0°で足底面が基本軸に一致'},
  ankleInv:{joint:'足関節',base:'前額面における下腿軸への垂直線',move:'足底面',note:'膝関節屈曲位・足関節0°で行うため、0°の境界を越えて内／外がえしに入るたび足関節0°へ連動し、膝0°なら膝30°へ連動'},
@@ -476,12 +480,12 @@ function fmtVal(k,v){var d=defOf(k);if(v===0)return d.zero+' 0°';if(v>0)return 
 /* Manual angle change (slider or handle drag) with the linked postures
    from the measurement method's 測定肢位および注意点 column — the same
    kind of linkage as shoulder abduction ≥90° supinating the forearm:
-     肩屈曲/伸展 前腕中間位（外転90°以上では回外90°） /
-     肩外転90°を上向きに越える 前腕回外90°、下向きに越える 前腕中間位 /
-     肩内転へ越える 肩屈曲20°（20–45°ならそのまま） /
-     肩回旋 肘90°・前腕中間位・肩屈曲0°・上腕を体幹に接する
-       （外転90°以上ならその他検査法として外転90°を保ち回旋範囲も切替） /
-     肩水平屈曲/伸展 肩屈曲0°・外転90°・前腕回外90° /
+     肩屈曲/伸展・外転/内転・水平屈曲/伸展は独立軸ではなく、腕の向き
+       （挙上量と挙上面）の逆算表示として連動する（下の肩モデル参照）。
+       前腕の連動だけ残る: 肩屈曲/伸展 0°を越えるたび前腕中間位
+       （外転90°以上では回外90°）、肩外転90°を上向きに越える前腕回外90°、
+       下向きに越える前腕中間位 /
+     肩回旋は軸回旋として独立し、腕の向きを変えない /
      肘 前腕回外90° / 前腕 肘90° / 手背屈・掌屈 前腕中間位 /
      手尺屈・橈屈 前腕回内90° / 股屈曲 膝屈曲位、股伸展 膝0° /
      股外転・内転 外旋を0°へ / 股回旋 股90°・膝90° /
@@ -502,12 +506,12 @@ function fmtVal(k,v){var d=defOf(k);if(v===0)return d.zero+' 0°';if(v>0)return 
      restored exactly and merely touching a slider, or moving it within
      the same zone, never rewrites the linked joints.
    - The measurement posture is applied only when the operated axis
-     crosses a boundary — 0° into either direction (or straight from
-     one direction to the other), shoulder abduction crossing 90° in
-     either direction, or crossing into shoulder adduction — and it is
-     applied again on EVERY such crossing, back and forth, not once
-     per operation. Returning exactly to 0° does not fire; crossing
-     on into the opposite direction does.
+     crosses a boundary: 0° into either direction (or straight from one
+     direction to the other), or shoulder abduction crossing 90° in
+     either direction, and the posture is applied again on EVERY such
+     crossing, back and forth, not once per operation. Returning
+     exactly to 0° does not fire; crossing on into the opposite
+     direction does.
    - Only the operated movement's posture is applied, atomically.
      Linked joints are set directly and never cascade into their own
      linkage, so rules that could not all hold at once (elbow flexion
@@ -521,26 +525,82 @@ function signZone(v){return v>0?1:(v<0?-1:0)}
 function enteredDirection(prev,v){
   return signZone(v)!==0&&signZone(v)!==signZone(prev);
 }
+/* ===== Shoulder: one arm direction, three derived readouts =====
+   Flexion/extension, abduction/adduction and horizontal
+   flexion/extension are not independent axes: they are three ways of
+   reading the same arm direction, which is fixed by how far the arm
+   is elevated from the trunk (挙上量 E, 0–180°) and in which plane
+   (挙上面 P, 0° = sagittal/forward, 90° = frontal/lateral,
+   negative = across the body, 180° = backward), plus axial rotation
+   (shRot, independent). The stored components are
+     shFlex = E·cos P,  shAbd = E·sin P,
+   so either angle alone is exact, flexion 50° + adduction 75° is the
+   diagonal elevation E≈90° in plane P≈−56°, and flexion 180° +
+   adduction 75° cannot exist: E is capped at 180°, so with adduction
+   held at 75° flexion stops at 164° (overhead in plane −25°) instead
+   of double-counting the elevation. Operating one component holds
+   the other component and stops at the cap, which keeps the
+   operation idempotent — holding the thumb at the end of the track
+   does not creep the other component away. The horizontal value is derived
+   from the same components, shHoriz = atan2(shFlex, shAbd)
+   (= 90° − P): abduction 90° reads 0°, flexion 90° reads horizontal
+   flexion 90°, and operating the horizontal slider rotates the plane
+   at constant elevation, rewriting flexion/abduction to match.
+   Component limits still hold (extension −50°, adduction −75°):
+   rotating the plane into a component limit slides the elevation
+   down along that boundary rather than exceeding the limit.
+   Presets and customs store the flexion/abduction components and
+   restore them exactly; the horizontal value is always re-derived. */
+function deriveShHoriz(){
+  var f=S.shFlex,a=S.shAbd;
+  S.shHoriz=(Math.abs(f)<0.01&&Math.abs(a)<0.01)?0:Math.round(Math.atan2(f,a)/RAD);
+}
+function setShoulderComponents(f,a){
+  f=Math.max(-50,Math.min(180,f));
+  a=Math.max(-75,Math.min(180,a));
+  var elev=Math.sqrt(f*f+a*a);
+  if(elev>180){f*=180/elev;a*=180/elev}
+  S.shFlex=Math.round(f);S.shAbd=Math.round(a);
+  deriveShHoriz();
+  clampShRot();
+}
 function setAxisManual(k,v){
   var prev=S[k];
   if(k==='shRot')v=clampV(k,v);
   S[k]=v;
   if(k==='shFlex'){
+    /* move the flexion component, keep the abduction component;
+       the horizontal readout follows, and flexion stops where the
+       elevation reaches the 180° cap (see shoulder model) */
+    var maxFlex=Math.sqrt(Math.max(0,180*180-S.shAbd*S.shAbd));
+    setShoulderComponents(Math.max(-maxFlex,Math.min(maxFlex,v)),S.shAbd);
     /* abduction ≥90° keeps its supination, which is the more specific rule */
-    if(enteredDirection(prev,v))S.forearm=(S.shAbd>=90?90:0);
+    if(enteredDirection(prev,S.shFlex))S.forearm=(S.shAbd>=90?90:0);
   }else if(k==='shAbd'){
-    if(prev<90&&v>=90)S.forearm=90;
-    else if(prev>=90&&v<90)S.forearm=0;
-    if(prev>=0&&v<0&&(S.shFlex<20||S.shFlex>45))S.shFlex=20;
-    clampShRot();
+    var maxAbd=Math.sqrt(Math.max(0,180*180-S.shFlex*S.shFlex));
+    setShoulderComponents(S.shFlex,Math.max(-maxAbd,Math.min(maxAbd,v)));
+    if(prev<90&&S.shAbd>=90)S.forearm=90;
+    else if(prev>=90&&S.shAbd<90)S.forearm=0;
   }else if(k==='shRot'){
-    if(enteredDirection(prev,v)){
-      S.elbow=90;S.forearm=0;S.shFlex=0;
-      S.shAbd=(S.shAbd>=90?90:0);
-      clampShRot();
-    }
+    /* axial rotation only: the arm direction (flexion / abduction /
+       horizontal readouts) does not move, and no measurement posture
+       is forced. The settable range still follows abduction
+       (axisLimits), so crossing abduction 90° can clamp the value */
   }else if(k==='shHoriz'){
-    if(enteredDirection(prev,v)){S.shFlex=0;S.shAbd=90;S.forearm=90;clampShRot()}
+    /* rotate the elevation plane at constant elevation; flexion and
+       abduction are rewritten from the new plane. From the arm at
+       rest (elevation 0°, plane undefined) the elevation rises with
+       the horizontal value itself, so the arm lifts smoothly into
+       the plane instead of jumping to a forced 90° abduction */
+    var elev=Math.sqrt(S.shFlex*S.shFlex+S.shAbd*S.shAbd);
+    if(elev<1)elev=Math.min(90,Math.abs(v));
+    var plane=(90-v)*RAD;
+    var f=elev*Math.cos(plane),a=elev*Math.sin(plane);
+    /* slide down the extension / adduction component limits */
+    var scale=1;
+    if(f<-50)scale=Math.min(scale,-50/f);
+    if(a<-75)scale=Math.min(scale,-75/a);
+    setShoulderComponents(f*scale,a*scale);
   }else if(k==='elbow'){
     if(enteredDirection(prev,v))S.forearm=90;
   }else if(k==='forearm'){
@@ -696,10 +756,9 @@ function armPoints(side,T){
     dir=rotAxis(v3(0,1,0),axis,turn);
     front=rotAxis(v3(0,0,1),axis,turn);
   }
-  /* horizontal flexion/extension: swing in the bed-parallel plane */
-  var h=side*S.shHoriz*RAD,ch=Math.cos(h),sh2=Math.sin(h);
-  dir=vnorm(v3(dir.x*ch-dir.z*sh2,dir.y,dir.x*sh2+dir.z*ch));
-  front=vnorm(v3(front.x*ch-front.z*sh2,front.y,front.x*sh2+front.z*ch));
+  /* no separate horizontal swing: horizontal flexion/extension is
+     the elevation plane itself, already carried by the flexion /
+     abduction components above (see the shoulder model) */
   /* axial rotation turns the elbow-bend plane */
   front=rotAxis(front,dir,side*S.shRot);
   var bendAxis=vcross(dir,front);
@@ -1527,7 +1586,9 @@ AXES.forEach(function(d){
   listEl.appendChild(row);
   row.querySelector('input').addEventListener('input',function(e){
     /* linkage fires on every boundary crossing, in either direction,
-       and not at all within a zone (see setAxisManual) */
+       and not at all within a zone (see setAxisManual); the shoulder
+       flexion / abduction / horizontal sliders instead rewrite each
+       other continuously, as derived readouts of one arm direction */
     setAxisManual(d.key,Number(e.target.value));activeAxis=d.key;setCustomPose();
     /* reflect any linked axis in its slider and beside-slider value
        right away, before the figure redraw */
@@ -1569,7 +1630,7 @@ var animId=null,animTarget=null;
    a custom recall passes the rotation saved with that slot. */
 function animatePose(target,rollTo,liftTo,dropTo,animate,bedPitchTo,bedTiltTo){
   /* presets / custom recalls restore the pose exactly, unlinked; linkage
-     only ever fires on a later manual boundary crossing (setAxisManual) */
+     only ever fires on a later manual operation (setAxisManual) */
   bedPitchTo=bedPitchTo||0;bedTiltTo=bedTiltTo||0;
   animTarget={v:target,roll:rollTo,lift:liftTo,legDrop:dropTo,bedPitch:bedPitchTo,bedTilt:bedTiltTo};
   var from={};AXES.forEach(function(d){from[d.key]=S[d.key]});
@@ -1578,11 +1639,14 @@ function animatePose(target,rollTo,liftTo,dropTo,animate,bedPitchTo,bedTiltTo){
   var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(animId)cancelAnimationFrame(animId);
   animId=null;
-  if(!animate||reduce){animTarget=null;AXES.forEach(function(d){S[d.key]=target[d.key]||0});BODY_ROLL=rollTo;BODY_LIFT=liftTo;BODY_LEG_DROP=dropTo;BED_PITCH=bedPitchTo;BED_TILT=bedTiltTo;updateBedUI();renderSim();return}
+  if(!animate||reduce){animTarget=null;AXES.forEach(function(d){S[d.key]=target[d.key]||0});deriveShHoriz();BODY_ROLL=rollTo;BODY_LIFT=liftTo;BODY_LEG_DROP=dropTo;BED_PITCH=bedPitchTo;BED_TILT=bedTiltTo;updateBedUI();renderSim();return}
   var t0=null,dur=420;
   function step(ts){
     if(!t0)t0=ts;var t=Math.min(1,(ts-t0)/dur);var e=1-Math.pow(1-t,3);
     AXES.forEach(function(d){S[d.key]=Math.round(from[d.key]+((target[d.key]||0)-from[d.key])*e)});
+    /* the horizontal readout follows the interpolated components,
+       never its own stored target */
+    deriveShHoriz();
     BODY_ROLL=rollFrom+(rollTo-rollFrom)*e;
     BODY_LIFT=liftFrom+(liftTo-liftFrom)*e;
     BODY_LEG_DROP=dropFrom+(dropTo-dropFrom)*e;
@@ -1691,6 +1755,7 @@ saveBtn.addEventListener('click',function(){
   /* saving mid-animation records the pose being moved to, not a frame of it */
   if(animTarget){
     AXES.forEach(function(d){S[d.key]=animTarget.v[d.key]||0});
+    deriveShHoriz();
     BODY_ROLL=animTarget.roll;BODY_LIFT=animTarget.lift;BODY_LEG_DROP=animTarget.legDrop;
     BED_PITCH=animTarget.bedPitch;BED_TILT=animTarget.bedTilt;
     animTarget=null;
@@ -1926,9 +1991,9 @@ simSvg.querySelectorAll('.handle').forEach(function(h){
       /* linkage fires on every boundary crossing during the drag, back
          and forth across it, not once per gesture (see setAxisManual) */
       setAxisManual(m[0],clampV(m[0],drag.start[m[0]]+delta));
-      /* If that crossing's linkage moved the handle's other axis
-         (shoulder adduction setting flexion, ankle abduction setting
-         ankle flexion), rebase that axis on the linked value and skip
+      /* If that operation moved the handle's other axis (ankle
+         abduction setting ankle flexion), rebase that axis on the
+         moved value and skip
          it for this move, so the drag does not immediately overwrite
          the linkage with its pre-crossing start value; further drag
          movement then adjusts from the linked value. */
