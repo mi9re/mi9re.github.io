@@ -10,10 +10,11 @@
 :root{
   --bg:#f4f7f6; --surface:#ffffff; --surface2:#eef4f2; --ink:#12211f; --muted:#5b6b68; --line:#dce8e4;
   --teal:#0f766e; --teal-light:#ccfbf1; --amber:#f59e0b;
+  --danger:#dc2626; --danger-bg:#fee2e2;
   --bottom-padding:0px;
 }
 @media (prefers-color-scheme: dark){
-  :root{ --bg:#0c1211; --surface:#16201e; --surface2:#1c2a28; --ink:#e6f0ee; --muted:#9ab0ab; --line:#2a3d3a; --teal:#2dd4bf; --teal-light:#134e4a; }
+  :root{ --bg:#0c1211; --surface:#16201e; --surface2:#1c2a28; --ink:#e6f0ee; --muted:#9ab0ab; --line:#2a3d3a; --teal:#2dd4bf; --teal-light:#134e4a; --danger:#fca5a5; --danger-bg:rgba(220,38,38,.24); }
 }
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -31,20 +32,25 @@ svg{display:block}
 .sim-viewport.grabbing{cursor:grabbing}
 .sim-plane{position:absolute;inset:0}
 .sim-plane svg{width:100%;height:100%}
-.legend{position:absolute;top:8px;left:8px;display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 9px;pointer-events:none;z-index:2;opacity:.94}
+/* two-row legend: front / back / interference swatches on the first
+   row, the number colours on the second （緑数値＝良肢位, 赤数値＝干渉） */
+.legend{position:absolute;top:8px;left:8px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:10.5px;font-weight:800;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:5px 9px;pointer-events:none;z-index:2;opacity:.94}
+.legend-row{display:flex;align-items:center;gap:5px;white-space:nowrap}
 .legend i{display:inline-block;width:15px;height:6px;border-radius:3px}
 .lg-front{background:#f8fafc;border:1px solid #94a3b8}
 .lg-back{background:#334155}
 .lg-ghost{background:rgba(15,118,110,.28);border:1px dashed #0f766e}
-/* sample of a slider value inside the 良肢位 range: same teal-on-light
-   styling as .arow-val.in-range, so 緑数字＝良肢位 reads at a glance */
-.lg-good{color:var(--teal);background:var(--teal-light);border-radius:6px;padding:1px 5px;line-height:1.25;font-variant-numeric:tabular-nums}
-/* narrow portrait: trim the legend a little so the added 良肢位 entry
-   still clears the カスタム stack at the top right */
-@media(max-width:430px){.legend{font-size:9.5px;gap:3px;padding:3px 7px}.legend i{width:10px}.lg-good{padding:1px 4px}}
+/* the words 緑数値 / 赤数値 in the same styling as the numbers
+   themselves (.arow-val.in-range / .arow-val.impossible), so
+   緑数値＝良肢位 and 赤数値＝干渉 read at a glance */
+.lg-good{color:var(--teal);background:var(--teal-light);border-radius:6px;padding:1px 5px;line-height:1.25}
+.lg-bad{color:var(--danger);background:var(--danger-bg);border-radius:6px;padding:1px 5px;line-height:1.25}
+/* narrow portrait: trim the legend a little so it still clears the
+   カスタム stack at the top right */
+@media(max-width:430px){.legend{font-size:9.5px;padding:4px 7px}.legend-row{gap:3px}.legend i{width:10px}.lg-good,.lg-bad{padding:1px 4px}}
 /* version + update date, small in the corner under the legend, so a
    bug report can name the build it happened on */
-.version{position:absolute;top:36px;left:8px;z-index:2;font-size:10.5px;font-weight:800;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 9px;pointer-events:none;opacity:.94;font-variant-numeric:tabular-nums;white-space:nowrap}
+.version{position:absolute;top:54px;left:8px;z-index:2;font-size:10.5px;font-weight:800;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 9px;pointer-events:none;opacity:.94;font-variant-numeric:tabular-nums;white-space:nowrap}
 .custom-ctl{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;align-items:flex-end;gap:5px;width:88px;z-index:3;pointer-events:none}
 .custom-btn,.save-btn{pointer-events:auto;width:88px;display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);background:var(--surface);opacity:.96;color:var(--ink);border-radius:999px;padding:5px 6px;font-weight:800;font-size:12px;cursor:pointer;min-height:32px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.10);touch-action:manipulation}
 .custom-btn.selected{background:var(--teal);color:#fff;border-color:var(--teal)}
@@ -75,6 +81,8 @@ svg{display:block}
 .bed-row{display:flex;align-items:center;gap:6px;min-height:28px}
 .bed-row-name{font-size:12px;font-weight:900;width:30px;flex:0 0 auto;white-space:nowrap}
 .bed-row input[type=range]{flex:1 1 auto;min-width:44px;accent-color:var(--teal);height:26px;margin:0;cursor:pointer}
+.bed-ctl.disabled{opacity:.45;filter:grayscale(.7)}
+.bed-ctl.disabled input{cursor:default}
 .bed-val{font-size:11px;font-weight:900;color:var(--teal);width:62px;flex:0 0 auto;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* narrow screens: trim the bed panel a little so the axis panel beside
    it keeps a readable width (axis left = 8 + bed width + 8 gap) */
@@ -90,6 +98,38 @@ svg{display:block}
 .preview-btn{width:88px;margin-top:3px;border:1px solid var(--teal);background:var(--teal);color:#fff;border-radius:999px;padding:5px 6px;font-weight:900;font-size:12px;cursor:pointer;min-height:32px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.14);touch-action:manipulation}
 .preview-btn:active{filter:brightness(.94)}
 @media(prefers-color-scheme:dark){.preview-btn{color:#052e2b}}
+/* 透過設定 button under the preview button: a plain button that opens
+   a dialog where 透過なし is switched on or off for the torso and the
+   bed separately (see attemptAxisManual / the handle drag). The red
+   dot only shows while at least one of the two is on. While a switch
+   is on, a manual move that would interfere with that target is not
+   taken at all — the pose stays where it was — and a thin red
+   gradient over the whole screen says why. */
+.ghost-settings-btn{width:88px;margin-top:1px;border:1px solid var(--line);background:var(--surface);opacity:.96;color:var(--ink);border-radius:999px;padding:5px 6px;font-weight:900;font-size:12px;cursor:pointer;min-height:32px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.12);touch-action:manipulation;display:flex;align-items:center;justify-content:center;gap:6px}
+.ghost-settings-btn .toggle-dot{width:8px;height:8px;border-radius:50%;background:transparent;flex:0 0 auto}
+.ghost-settings-btn.has-block .toggle-dot{background:#dc2626}
+.ghost-settings-btn:active{filter:brightness(.94)}
+.ghost-dialog-overlay{position:fixed;inset:0;z-index:1000;background:rgba(6,18,16,.52);display:flex;align-items:center;justify-content:center;padding:20px;padding-bottom:max(20px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.ghost-dialog-overlay[hidden]{display:none}
+.ghost-dialog{width:min(340px,100%);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 18px 48px rgba(0,0,0,.32)}
+.ghost-dialog-title{font-size:18px;font-weight:900}
+.ghost-dialog-note{font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.55;margin:6px 0 8px}
+.ghost-dialog-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.ghost-dialog-text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ghost-dialog-name{font-size:16px;font-weight:900}
+.ghost-dialog-desc{font-size:12px;font-weight:700;color:var(--muted);line-height:1.45}
+.ghost-switch{flex:0 0 auto;width:56px;height:32px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);cursor:pointer;padding:3px;display:flex;align-items:center;touch-action:manipulation}
+.ghost-switch-knob{width:24px;height:24px;border-radius:50%;background:var(--muted);transition:transform .18s ease,background .18s ease}
+.ghost-switch[aria-checked="true"]{background:#dc2626;border-color:#dc2626}
+.ghost-switch[aria-checked="true"] .ghost-switch-knob{background:#fff;transform:translateX(24px)}
+@media(prefers-reduced-motion:reduce){.ghost-switch-knob{transition:none}}
+.ghost-dialog-close{width:100%;margin-top:14px;border:1px solid var(--teal);background:var(--teal);color:#fff;border-radius:999px;padding:10px 16px;font-weight:900;font-size:15px;cursor:pointer;min-height:46px;touch-action:manipulation}
+.ghost-dialog-close:active{filter:brightness(.94)}
+@media(prefers-color-scheme:dark){.ghost-dialog-close{color:#052e2b}}
+#blockFlash{position:fixed;inset:0;z-index:999;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(220,38,38,0) 40%,rgba(220,38,38,.15) 72%,rgba(185,28,28,.34) 100%)}
+#blockFlash.show{animation:blockFlash .52s ease-out}
+@keyframes blockFlash{0%{opacity:0}16%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#blockFlash.show{animation-duration:.22s}}
 /* ===== Preview mode: every control disappears, the figure moves to the
    left edge and the right side lists the shoulder / elbow / hip / knee
    angles in their joint colours, fixed. The figure itself can still be
@@ -118,6 +158,9 @@ body.preview .sim-viewport.grabbing{cursor:grabbing}
 .pv-row.selected{background:color-mix(in srgb,var(--c) 15%,var(--surface));box-shadow:inset 0 0 0 1px var(--c)}
 .pv-row-name{flex:1 1 auto;min-width:0;font-size:12px;font-weight:800;line-height:1.25}
 .pv-row-val{flex:0 0 auto;font-size:13px;font-weight:900;color:var(--c,var(--ink));font-variant-numeric:tabular-nums;white-space:nowrap}
+/* an interfering pose (translucent parts, bed or torso) reads red
+   in every angle number, preview list included */
+.preview-panel.impossible .pv-row-val{color:var(--danger)}
 /* 基本軸・移動軸・注意点 live outside the joint-list frame: a bar
    spanning almost the full width of the stage, a little below the
    figure and the list, with slightly larger type for readability.
@@ -144,7 +187,6 @@ body.preview .pv-bottom{display:flex}
 /* --- Preset selection (middle) --- */
 .presets{flex:0 0 auto;display:flex;flex-wrap:nowrap;gap:5px}
 .preset-btn{flex:1 1 0;min-width:0;white-space:nowrap;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 2px;border-radius:999px;font-weight:800;font-size:12.5px;cursor:pointer;min-height:33px}
-.preset-btn:first-child{flex-grow:1.4} /* 基本肢位 is the only 4-char name */
 .preset-btn.active{background:var(--teal);color:#fff;border-color:var(--teal)}
 
 /* --- Joint tabs + multi-axis sliders (bottom) --- */
@@ -160,6 +202,8 @@ body.preview .pv-bottom{display:flex}
 .arow input[type=range]{flex:1 1 auto;min-width:56px;accent-color:var(--c,var(--teal));height:27px;margin:0;cursor:pointer}
 .arow-val{font-size:13.5px;font-weight:900;color:var(--c,var(--ink));width:98px;flex:0 0 auto;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;border-radius:7px;padding:1px 4px}
 .arow-val.in-range{color:var(--teal);background:var(--teal-light)}
+/* red wins over the 良肢位 green while any part is translucent */
+.arow-val.impossible{color:var(--danger);background:var(--danger-bg)}
 @media(max-width:480px){.preset-btn{font-size:11.5px;padding:5px 1px;min-height:30px}.joint-tab{font-size:12px;padding:5px 4px;min-height:31px}.arow-name{width:112px;font-size:12px}.arow-val{width:88px;font-size:12.5px}}
 
 /* ===== Landscape (rotated) layout =====
@@ -184,7 +228,6 @@ body.preview .pv-bottom{display:flex}
   .stage{grid-column:1;grid-row:1/-1;min-height:0}
   .presets{grid-column:2;grid-row:1;flex-wrap:wrap;gap:6px}
   .preset-btn{flex:1 1 21%;min-height:38px;font-size:13px;padding:6px 2px}
-  .preset-btn:first-child{flex-grow:1}
   .joint-panel{grid-column:2;grid-row:2;min-height:0;gap:7px}
   .joint-tabs{gap:6px}
   .joint-tab{flex:1 1 30%;min-height:40px;font-size:13px}
@@ -200,13 +243,14 @@ body.preview .pv-bottom{display:flex}
    panel; bed / axis / camera bars slim down to match. */
 @media(orientation:landscape) and (max-height:520px){
   .custom-ctl{width:108px;gap:4px}
-  .custom-btn,.save-btn,.preview-btn{width:108px;min-height:28px;font-size:11.5px;padding:4px 6px}
+  .custom-btn,.save-btn,.preview-btn,.ghost-settings-btn{width:108px;min-height:27px;font-size:11.5px;padding:4px 6px}
   .save-btn{margin-top:5px}
   .custom-hint{width:108px}
   .zoom-ctl{flex-direction:row;flex-wrap:wrap;width:108px;gap:4px;margin-top:4px}
   .zoom-btn{width:32px;height:32px;font-size:20px}
   .zoom-level{min-width:36px;font-size:10px;padding:2px 0}
   .preview-btn{margin-top:0}
+  .ghost-settings-btn{margin-top:0}
   .bed-ctl{bottom:44px;padding:6px 9px 7px}
   .bed-row{min-height:24px}
   .bed-row input[type=range]{height:22px}
@@ -219,15 +263,17 @@ body.preview .pv-bottom{display:flex}
 /* mid landscape: the figure frame is half the width, so the legend
    (now with the 良肢位 entry) trims down to clear the カスタム stack */
 @media(orientation:landscape) and (max-width:900px){
-  .legend{font-size:10px;gap:3px;padding:4px 8px}
+  .legend{font-size:10px;padding:4px 8px}
+  .legend-row{gap:3px}
   .legend i{width:11px}
-  .lg-good{padding:1px 4px}
+  .lg-good,.lg-bad{padding:1px 4px}
 }
 /* narrow landscape: the figure frame is only half of an already small
    width, so the bed panel and legend trim down to leave the axis panel
    a readable width, and the right half's slider rows tighten. */
 @media(orientation:landscape) and (max-width:760px){
-  .legend{font-size:9.5px;gap:3px;padding:3px 7px}
+  .legend{font-size:9.5px;padding:3px 7px}
+  .legend-row{gap:3px}
   .legend i{width:10px}
   .bed-ctl{width:158px;padding:6px 8px 7px}
   .bed-row{gap:5px}
@@ -295,8 +341,8 @@ body.preview .pv-bottom{display:flex}
           </g>
         </svg>
       </div>
-      <span class="legend" aria-label="凡例：前面、背面、ベッド貫通部、緑の数字は良肢位の範囲"><i class="lg-front"></i>前面<i class="lg-back"></i>背面<i class="lg-ghost"></i>ベッド貫通部<span class="lg-good">24°</span>良肢位</span>
-      <span class="version" aria-label="バージョン2.0.0、2026年12月14日更新">ver2.0.0・2026-12-14更新</span>
+      <span class="legend" aria-label="凡例：前面、背面、干渉部。緑数値は良肢位の範囲、赤数値はベッドや体幹に干渉して透過している姿勢"><span class="legend-row"><i class="lg-front"></i>前面<i class="lg-back"></i>背面<i class="lg-ghost"></i>干渉部</span><span class="legend-row"><span class="lg-good">緑数値</span>＝良肢位<span class="lg-bad">赤数値</span>＝干渉</span></span>
+      <span class="version" aria-label="バージョン2.0.8、2026年12月14日更新">ver2.0.8・2026-12-14更新</span>
       <div class="custom-ctl" aria-label="カスタム肢位の保存と呼び出し">
         <button class="custom-btn" data-slot="1" type="button" aria-pressed="false">カスタム1<span class="slot-dot" aria-hidden="true"></span></button>
         <button class="custom-btn" data-slot="2" type="button" aria-pressed="false">カスタム2<span class="slot-dot" aria-hidden="true"></span></button>
@@ -308,9 +354,10 @@ body.preview .pv-bottom{display:flex}
           <span class="zoom-level" id="zoomLevel">×1.0</span>
           <button class="zoom-btn" id="zoomOut" type="button" aria-label="縮小" disabled>−</button>
           <button class="preview-btn" id="previewBtn" type="button" aria-label="プレビュー：すべてのUIを消して、肩・肘・股・膝の角度一覧を表示">プレビュー</button>
+          <button class="ghost-settings-btn" id="ghostSettingsBtn" type="button" aria-haspopup="dialog" aria-label="透過設定：体幹とベッドそれぞれの透過なしを切り替えるダイアログを開く"><span class="toggle-dot" aria-hidden="true"></span>透過設定</button>
         </div>
       </div>
-      <div class="bed-ctl" aria-label="ベッドローテーション">
+      <div class="bed-ctl" id="bedCtl" aria-label="ベッドローテーション">
         <div class="bed-title">ベッドローテーション</div>
         <label class="bed-row"><span class="bed-row-name">頭側</span><input type="range" id="bedPitch" min="-30" max="30" step="1" value="0" aria-label="ベッド頭側アップ・ダウン（ダウン30度からアップ30度）"><span class="bed-val" id="bedPitchVal">水平 0°</span></label>
         <label class="bed-row"><span class="bed-row-name">左右</span><input type="range" id="bedTilt" min="-30" max="30" step="1" value="0" aria-label="ベッド左右傾斜（左傾30度から右傾30度）"><span class="bed-val" id="bedTiltVal">水平 0°</span></label>
@@ -351,6 +398,22 @@ body.preview .pv-bottom{display:flex}
     <div class="sliders" id="angleList" aria-label="関節角度スライダー"></div>
   </div>
 
+</div>
+<div id="blockFlash" aria-hidden="true"></div>
+<div class="ghost-dialog-overlay" id="ghostDialog" hidden>
+  <div class="ghost-dialog" role="dialog" aria-modal="true" aria-labelledby="ghostDialogTitle">
+    <div class="ghost-dialog-title" id="ghostDialogTitle">透過設定</div>
+    <p class="ghost-dialog-note">対象ごとに、干渉したときの動きを切り替えます。干渉に入る動きでは、他関節を連動させて回避しません。</p>
+    <div class="ghost-dialog-row">
+      <div class="ghost-dialog-text"><span class="ghost-dialog-name">体幹</span><span class="ghost-dialog-desc" id="ghostTorsoDesc">透過あり：体幹に干渉した部分は透過表示になり、そのまま動かせる。干渉に入る動きでは他関節を連動させない</span></div>
+      <button class="ghost-switch" id="ghostTorsoSwitch" type="button" role="switch" aria-checked="false" aria-label="体幹の透過なし"><span class="ghost-switch-knob" aria-hidden="true"></span></button>
+    </div>
+    <div class="ghost-dialog-row">
+      <div class="ghost-dialog-text"><span class="ghost-dialog-name">ベッド</span><span class="ghost-dialog-desc" id="ghostBedDesc">透過あり：ベッドに干渉した部分は透過表示になり、そのまま動かせる。干渉に入る動きでは他関節を連動させない</span></div>
+      <button class="ghost-switch" id="ghostBedSwitch" type="button" role="switch" aria-checked="false" aria-label="ベッドの透過なし"><span class="ghost-switch-knob" aria-hidden="true"></span></button>
+    </div>
+    <button class="ghost-dialog-close" id="ghostDialogClose" type="button">閉じる</button>
+  </div>
 </div>
 
 <script>
@@ -448,16 +511,11 @@ var AXIS_INFO={
  ankleInv:{joint:'足関節',base:'前額面における下腿軸への垂直線',move:'足底面',note:'膝関節屈曲位・足関節0°で行うため、0°の境界を越えて内／外がえしに入るたび足関節0°へ連動し、膝0°なら膝30°へ連動'},
  ankleAbd:{joint:'足関節',base:'第2中足骨長軸',move:'第2中足骨長軸',note:'基本軸は開始肢位の第2中足骨長軸。横断面の運動で、0°の境界を越えて外転／内転に入るたび足関節0°へ連動し、膝0°なら膝30°へ連動'}
 };
+/* Position order: the surgical positions first (the page opens on
+   仰臥位）, then 良肢位 and 立位 at the back. 立位 has no bed — the
+   figure stands upright, the bed-rotation panel greys out — and its
+   joint values start at 良肢位 (the same values as the 良肢位 preset). */
 var PRESETS=[
- {id:'basic',name:'基本肢位',v:{}},
- /* 良肢位 preset: mid-values of the figure's ranges (shoulder abduction
-    20° within 10–30°, wrist dorsiflexion 15° within 10–20°, hip flexion
-    20° within 10–30°, hip external rotation 5° within 0–10°), the
-    figure's single values as given (elbow 90°, knee 10°), forearm /
-    hip abduction-adduction / ankle neutral. Shoulder rotation has no
-    number in the figure ("顔に手が届く角度"), so 20° stays as a
-    representative value and carries no green range. */
- {id:'ryo',name:'良肢位',v:{shAbd:20,shRot:20,elbow:90,wristFlex:15,hipFlex:20,hipRot:5,knee:10}},
  {id:'surg-supine',name:'仰臥位',v:{shAbd:15,elbow:10,hipAbd:5,knee:5}},
  /* 砕石位の初期値: 肩 外転70°・肘 屈曲0°・前腕 回内90°・
     股 屈曲15–30°/外転0–10°/外旋0–10°・膝 屈曲10–30°（45°以内）・足 底屈0–10° */
@@ -470,10 +528,25 @@ var PRESETS=[
     （computePoints の腹臥位反転と貫通判定を参照） */
  {id:'surg-prone',name:'腹臥位',face:'down',v:{shAbd:90,elbow:90,forearm:-90,hipFlex:20,hipAbd:5,hipRot:5,knee:20,ankleFlex:-5}},
  {id:'surg-lateral',name:'側臥位',roll:90,lift:40,legDrop:5,v:{shFlex:50,shAbd:5,elbow:40,hipFlex:25,hipAbd:5,knee:25}},
- {id:'surg-kaikyaku',name:'開脚位',v:{shAbd:10,elbow:10,hipFlex:10,hipAbd:45,hipRot:20,knee:10}}
+ {id:'surg-kaikyaku',name:'開脚位',v:{shAbd:10,elbow:10,hipFlex:10,hipAbd:45,hipRot:20,knee:10}},
+ /* 良肢位 preset: mid-values of the figure's ranges (shoulder abduction
+    20° within 10–30°, wrist dorsiflexion 15° within 10–20°, hip flexion
+    20° within 10–30°, hip external rotation 5° within 0–10°), the
+    figure's single values as given (elbow 90°, knee 10°), forearm /
+    hip abduction-adduction / ankle neutral. Shoulder rotation has no
+    number in the figure ("顔に手が届く角度"), so 20° stays as a
+    representative value and carries no green range. */
+ {id:'ryo',name:'良肢位',v:{shAbd:20,shRot:20,elbow:90,wristFlex:15,hipFlex:20,hipRot:5,knee:10}},
+ /* 立位： no bed, standing upright, joints starting at 良肢位 */
+ {id:'standing',name:'立位',standing:true,v:{shAbd:20,shRot:20,elbow:90,wristFlex:15,hipFlex:20,hipRot:5,knee:10}}
 ];
 var S={};AXES.forEach(function(a){S[a.key]=0});
 var FACING='up';
+/* STANDING （立位）: no bed at all — the figure is rotated upright in
+   computePoints, bed interference is not judged, and the
+   bed-rotation panel is greyed out. Manual joint changes keep the
+   standing scene; only a preset / custom recall switches it. */
+var STANDING=false;
 /* BODY_ROLL: whole body rolled about its long axis; 90 = left shoulder down,
    right side up, face toward -x. BODY_LIFT raises the body axis so the
    down-side shoulder rests on the mattress instead of sinking through it. */
@@ -594,7 +667,22 @@ function setShoulderComponents(f,a){
   deriveShHoriz();
   clampShRot();
 }
-function setAxisManual(k,v){
+/* The measurement linkage below normally fires on every boundary
+   crossing, whatever the 透過設定 switches say. The one exception is
+   a move that itself enters or deepens interference with the bed /
+   torso: there the linkage must not move another joint to dodge the
+   interference (hip extension straightening the knee clear of the
+   mattress was the reported case). attemptAxisManual / the handle
+   drag therefore trial the operated axis alone (withLinkage=false)
+   against the linked pose; if the operated axis alone would enter
+   or deepen interference and the linkage would change another
+   joint, the linkage is not taken — 透過なし refuses the whole move
+   with the red gradient, 透過あり takes the operated axis alone,
+   translucent with red numbers, the other joint exactly as it was.
+   The shoulder's seamless component readouts are the same joint,
+   not another joint, so they are rewritten either way. */
+function setAxisManual(k,v,withLinkage){
+  if(withLinkage===undefined)withLinkage=true;
   var prev=S[k];
   if(k==='shRot')v=clampV(k,v);
   S[k]=v;
@@ -605,12 +693,12 @@ function setAxisManual(k,v){
     var maxFlex=Math.sqrt(Math.max(0,180*180-S.shAbd*S.shAbd));
     setShoulderComponents(Math.max(-maxFlex,Math.min(maxFlex,v)),S.shAbd);
     /* abduction ≥90° keeps its supination, which is the more specific rule */
-    if(enteredDirection(prev,S.shFlex))S.forearm=(S.shAbd>=90?90:0);
+    if(withLinkage&&enteredDirection(prev,S.shFlex))S.forearm=(S.shAbd>=90?90:0);
   }else if(k==='shAbd'){
     var maxAbd=Math.sqrt(Math.max(0,180*180-S.shFlex*S.shFlex));
     setShoulderComponents(S.shFlex,Math.max(-maxAbd,Math.min(maxAbd,v)));
-    if(prev<90&&S.shAbd>=90)S.forearm=90;
-    else if(prev>=90&&S.shAbd<90)S.forearm=0;
+    if(withLinkage&&prev<90&&S.shAbd>=90)S.forearm=90;
+    else if(withLinkage&&prev>=90&&S.shAbd<90)S.forearm=0;
   }else if(k==='shRot'){
     /* axial rotation only: the arm direction (flexion / abduction /
        horizontal readouts) does not move, and no measurement posture
@@ -632,27 +720,27 @@ function setAxisManual(k,v){
     if(a<-75)scale=Math.min(scale,-75/a);
     setShoulderComponents(f*scale,a*scale);
   }else if(k==='elbow'){
-    if(enteredDirection(prev,v))S.forearm=90;
+    if(withLinkage&&enteredDirection(prev,v))S.forearm=90;
   }else if(k==='forearm'){
-    if(enteredDirection(prev,v))S.elbow=90;
+    if(withLinkage&&enteredDirection(prev,v))S.elbow=90;
   }else if(k==='wristFlex'){
     /* combined deviation keeps the pronation its own measurement needs */
-    if(enteredDirection(prev,v)&&S.wristDev===0)S.forearm=0;
+    if(withLinkage&&enteredDirection(prev,v)&&S.wristDev===0)S.forearm=0;
   }else if(k==='wristDev'){
-    if(enteredDirection(prev,v))S.forearm=-90;
+    if(withLinkage&&enteredDirection(prev,v))S.forearm=-90;
   }else if(k==='hipFlex'){
-    if(v<0&&signZone(prev)!==-1)S.knee=0;
-    else if(v>0&&signZone(prev)!==1&&S.knee<=0)S.knee=30;
+    if(withLinkage&&v<0&&signZone(prev)!==-1)S.knee=0;
+    else if(withLinkage&&v>0&&signZone(prev)!==1&&S.knee<=0)S.knee=30;
   }else if(k==='hipAbd'){
-    if(enteredDirection(prev,v)&&S.hipRot>0)S.hipRot=0;
+    if(withLinkage&&enteredDirection(prev,v)&&S.hipRot>0)S.hipRot=0;
   }else if(k==='hipRot'){
-    if(enteredDirection(prev,v)){S.hipFlex=90;S.knee=90}
+    if(withLinkage&&enteredDirection(prev,v)){S.hipFlex=90;S.knee=90}
   }else if(k==='knee'){
-    if(v>0&&prev<=0&&S.hipFlex<=0)S.hipFlex=30;
+    if(withLinkage&&v>0&&prev<=0&&S.hipFlex<=0)S.hipFlex=30;
   }else if(k==='ankleFlex'){
-    if(enteredDirection(prev,v)&&S.knee<=0)S.knee=30;
+    if(withLinkage&&enteredDirection(prev,v)&&S.knee<=0)S.knee=30;
   }else if(k==='ankleInv'||k==='ankleAbd'){
-    if(enteredDirection(prev,v)){S.ankleFlex=0;if(S.knee<=0)S.knee=30}
+    if(withLinkage&&enteredDirection(prev,v)){S.ankleFlex=0;if(S.knee<=0)S.knee=30}
   }
 }
 /* 基本軸・移動軸 panel beside bed rotation: follows activeAxis (the movement last
@@ -660,8 +748,9 @@ function setAxisManual(k,v){
    figure label and sliders already show it. Called from renderSim. */
 var axisPanelKey='';
 function updateAxisPanel(){
-  if(activeAxis===axisPanelKey)return;
-  axisPanelKey=activeAxis;
+  var key=activeAxis;
+  if(key===axisPanelKey)return;
+  axisPanelKey=key;
   var info=AXIS_INFO[activeAxis],d=defOf(activeAxis);
   if(!info||!d)return;
   var panel=document.getElementById('axisPanel');
@@ -706,6 +795,36 @@ var zoom=1,zoomTarget=1,zoomAnim=null,ZOOM_MAX=3.5;
    viewing angle is the one thing that can change — but there is no
    zooming or joint dragging while it is on. */
 var PREVIEW=false;
+/* 透過設定 (the button under the preview button opens a dialog):
+   透過なし is switched separately for the torso and the bed. The
+   measurement linkage (setAxisManual) and the shoulder's seamless
+   readouts run in both states, with one exception: a move that
+   itself enters or deepens interference never lets the linkage
+   move another joint to dodge that interference (see
+   setAxisManual). A switched-off target （透過あり） is passed
+   through: the part inside it turns translucent with red numbers,
+   the operated axis is taken exactly as operated — the other
+   joints stay as they were when the move enters interference —
+   and nothing flashes. A switched-on target （透過なし） refuses
+   the manual move — slider or direct joint drag — that would
+   newly interfere with it or deepen an existing interference,
+   judged on the operated axis alone as well as on the linked
+   pose, so a linkage that would have dodged the interference
+   cannot smuggle the move through: the whole operation is not
+   taken, the pose stays exactly where it was (no trimming back
+   to the surface, no other joint adjusted to stay clear), and a
+   thin red gradient over the screen says the move was stopped.
+   Preset / custom recall is unchanged:
+   腹臥位 and 側臥位 already rest partly through the mattress in
+   this model, so they still show translucent with red numbers,
+   and from such a pose manual changes that hold or reduce a
+   switched-on target's interference are allowed, so the figure
+   can always be eased back out; only deepening is refused. In
+   立位 there is no bed, so the bed switch simply has nothing to
+   judge until a bed position returns.
+   CURRENT_GHOST mirrors the last rendered pose for the red numbers. */
+var GHOST_BLOCK={torso:false,bed:false};
+var CURRENT_GHOST=false;
 function v3(x,y,z){return{x:x,y:y,z:z}}
 function vadd(a,b){return v3(a.x+b.x,a.y+b.y,a.z+b.z)}
 function vscale(a,s){return v3(a.x*s,a.y*s,a.z*s)}
@@ -866,16 +985,18 @@ function bedT(p){
   var q=bedVec(v3(p.x-BED_PIVOT.x,p.y-BED_PIVOT.y,p.z-BED_PIVOT.z));
   return v3(BED_PIVOT.x+q.x,BED_PIVOT.y+q.y,BED_PIVOT.z+q.z);
 }
-/* ----- bed penetration: exact angles win over the mattress -----
+/* ----- interference （干渉）: exact angles win over bed and torso -----
    A limb chain (shoulder->elbow->wrist->fingertip, hip->knee->ankle->toe)
-   is tested segment by segment against the mattress box in bed-local
-   coordinates (before the bed tilt, which moves bed and body together).
-   The first segment to enter the box is split at the entry point: the
-   part before it stays opaque, and everything from the entry point
-   onward — the rest of that segment and every segment distal to it,
-   even if it comes back out the other side — is drawn translucent.
-   A limb that passes beside the bed (outside the footprint) below
-   mattress height is not penetrating and stays opaque. */
+   is tested segment by segment against two solids, in bed-local
+   coordinates (before the bed tilt, which moves bed and body together):
+   the mattress box, and the torso (see TORSO_PROFILE below). The first
+   segment to enter either solid is split at the entry point: the part
+   before it stays opaque, and everything from the entry point onward —
+   the rest of that segment and every segment distal to it, even if it
+   comes back out the other side — is drawn translucent, and every
+   angle number turns red （赤数値＝干渉）. A limb that passes beside the
+   bed (outside the footprint) below mattress height, or rests against
+   the torso's surface, is not interfering and stays opaque. */
 /* mattress width 184 (x 118-302): narrowed by about one head width
    (~60, the head's diameter) on each side from the former 304 */
 var BED_BOX={x0:118,x1:302,y0:18,y1:542,z0:-30,z1:0};
@@ -903,17 +1024,168 @@ function segBedEntry(p,q){
 function pointInBed(p){
   return p.x>=BED_BOX.x0&&p.x<=BED_BOX.x1&&p.y>=BED_BOX.y0&&p.y<=BED_BOX.y1&&p.z<-0.5;
 }
-/* per-segment state: 0 = opaque, {t} = split at t, 2 = fully translucent */
-function chainStates(pts){
+/* ----- torso interference: a general human build -----
+   The torso is a tapered elliptical solid in anatomical coordinates
+   (u = across, v = hip -> head, w = toward the belly; the frame is
+   built in computePoints, so prone and side-lying test identically).
+   Each profile row is [v, half-width, half-thickness] of the torso
+   CORE: the drawn torso is about 92 wide x 40 thick at the chest
+   (the capsule in renderSim), narrower at waist and pelvis, tapering
+   to the neck, and the core is that build shrunk ~3 units at the
+   sides and ~2 front/back for soft-tissue contact. A limb segment's
+   centreline entering the core is interference — the same convention
+   as the bed, where the centreline crossing the mattress top counts
+   and the limb's radius is not added — so an arm resting against the
+   flank, a forearm laid on the abdomen, or a thigh folded to the
+   chest stays opaque, while an arm driven across the trunk at trunk
+   level (adduction in the bed plane, internal rotation folding the
+   forearm through the abdomen) enters and turns translucent.
+   The hip joint itself sits inside the pelvis, so a segment only
+   counts once it has been outside the core and enters (or re-enters)
+   it; otherwise every thigh would flag from its origin. The head and
+   limb-against-limb contact are not judged here. */
+var TORSO_PROFILE=[[-16,23,12],[-6,37,17],[30,39,17],[70,40,17],
+                   [118,43,18],[150,42,18],[162,37,16],[174,17,10]];
+function torsoCoords(frame,p){
+  var rel=v3(p.x-frame.origin.x,p.y-frame.origin.y,p.z-frame.origin.z);
+  return{u:vdot(rel,frame.side),v:vdot(rel,frame.dir),w:vdot(rel,frame.front)};
+}
+/* normalised elliptical radius at (u,v,w): < 1 is inside the core */
+function torsoQ(u,v,w){
+  var prof=TORSO_PROFILE;
+  if(v<prof[0][0]||v>prof[prof.length-1][0])return 9;
+  for(var i=1;i<prof.length;i++){
+    if(v<=prof[i][0]){
+      var a=prof[i-1],b=prof[i],t=(v-a[0])/(b[0]-a[0]);
+      var hw=a[1]+(b[1]-a[1])*t,ht=a[2]+(b[2]-a[2])*t;
+      return Math.sqrt((u/hw)*(u/hw)+(w/ht)*(w/ht));
+    }
+  }
+  return 9;
+}
+function pointInTorso(frame,p){
+  var c=torsoCoords(frame,p);
+  return torsoQ(c.u,c.v,c.w)<1;
+}
+/* entry t of a segment into the torso core, or null. Sampled along
+   the segment (the profile taper makes a closed form impractical)
+   with the crossing refined by bisection; a segment that starts
+   inside (the thigh at the pelvis) must exit before an entry counts. */
+var TORSO_SAMPLES=128;
+function segTorsoEntry(frame,p,q){
+  var cp=torsoCoords(frame,p),cq=torsoCoords(frame,q);
+  /* bounding-box reject: most segments never come near the torso */
+  if(Math.min(cp.v,cq.v)>174||Math.max(cp.v,cq.v)<-16||
+     Math.min(cp.u,cq.u)>46||Math.max(cp.u,cq.u)<-46||
+     Math.min(cp.w,cq.w)>20||Math.max(cp.w,cq.w)<-20)return null;
+  function qAt(t){
+    return torsoQ(cp.u+(cq.u-cp.u)*t,cp.v+(cq.v-cp.v)*t,cp.w+(cq.w-cp.w)*t);
+  }
+  var prevT=0,prevIn=qAt(0)<1;
+  for(var i=1;i<=TORSO_SAMPLES;i++){
+    var t=i/TORSO_SAMPLES,inside=qAt(t)<1;
+    if(inside&&!prevIn){
+      var lo=prevT,hi=t;
+      for(var j=0;j<14;j++){
+        var mid=(lo+hi)/2;
+        if(qAt(mid)<1)hi=mid;else lo=mid;
+      }
+      return hi;
+    }
+    prevT=t;prevIn=inside;
+  }
+  return null;
+}
+/* per-segment state: 0 = opaque, {t} = split at t, 2 = fully translucent.
+   The split is at whichever solid — mattress or torso — the chain
+   enters first. checkBed / checkTorso select the solids judged, so
+   the same chain is also scored against each solid alone for the
+   per-target 透過設定 constraint (and the bed is not judged at all
+   in 立位, where there is no bed). */
+function chainStates(pts,frame,checkBed,checkTorso){
   var states=[],penetrated=false;
   for(var i=0;i<pts.length-1;i++){
     if(penetrated){states.push(2);continue}
-    var t=segBedEntry(pts[i],pts[i+1]);
+    var tBed=checkBed?segBedEntry(pts[i],pts[i+1]):null;
+    var tBody=checkTorso?segTorsoEntry(frame,pts[i],pts[i+1]):null;
+    var t=tBed===null?tBody:(tBody===null?tBed:Math.min(tBed,tBody));
     if(t===null){states.push(0)}
     else if(t<=0.001){states.push(2);penetrated=true}
     else{states.push({t:t});penetrated=true}
   }
   return states;
+}
+/* How far a pose is into the bed and into the torso, scored
+   separately for the per-target 透過設定 constraint: the length of each limb segment inside the bed
+   footprint below the mattress top, weighted by depth, plus the
+   length inside the torso core after entering it, weighted by how
+   deep toward the core's centre it sits, plus a fixed charge per
+   translucent segment so trading one penetrated segment for two
+   counts as worse. The bed part is analytic (segment clipped to the
+   footprint and to z <= -0.5); the torso part is sampled finely
+   (TORSO_SAMPLES along the segment, under a unit apart), so both
+   vary smoothly enough as a limb is eased back out that improving
+   moves are not blocked by jitter. */
+function segBedBelowInterval(p,q){
+  var t0=0,t1=1;
+  var axes=[['x',BED_BOX.x0,BED_BOX.x1],['y',BED_BOX.y0,BED_BOX.y1],['z',-1e9,-0.5]];
+  for(var i=0;i<3;i++){
+    var k=axes[i][0],lo=axes[i][1],hi=axes[i][2],d=q[k]-p[k];
+    if(Math.abs(d)<1e-9){
+      if(p[k]<lo||p[k]>hi)return null;
+    }else{
+      var ta=(lo-p[k])/d,tb=(hi-p[k])/d;
+      if(ta>tb){var tmp=ta;ta=tb;tb=tmp}
+      if(ta>t0)t0=ta;
+      if(tb<t1)t1=tb;
+      if(t0>t1)return null;
+    }
+  }
+  if(t1-t0<1e-6)return null;
+  return[t0,t1];
+}
+/* torso part of the severity for one segment: sampled length inside
+   the core after having been outside it (a thigh's origin inside the
+   pelvis does not count), weighted by depth toward the centre */
+function segTorsoSeverity(frame,p,q){
+  var cp=torsoCoords(frame,p),cq=torsoCoords(frame,q);
+  if(Math.min(cp.v,cq.v)>174||Math.max(cp.v,cq.v)<-16||
+     Math.min(cp.u,cq.u)>46||Math.max(cp.u,cq.u)<-46||
+     Math.min(cp.w,cq.w)>20||Math.max(cp.w,cq.w)<-20)return 0;
+  var dx=q.x-p.x,dy=q.y-p.y,dz=q.z-p.z;
+  var stepLen=Math.sqrt(dx*dx+dy*dy+dz*dz)/TORSO_SAMPLES;
+  var seenOutside=torsoQ(cp.u,cp.v,cp.w)>=1,sev=0;
+  for(var i=0;i<TORSO_SAMPLES;i++){
+    var t=(i+0.5)/TORSO_SAMPLES;
+    var qq=torsoQ(cp.u+(cq.u-cp.u)*t,cp.v+(cq.v-cp.v)*t,cp.w+(cq.w-cp.w)*t);
+    if(qq>=1)seenOutside=true;
+    else if(seenOutside)sev+=stepLen*(6+(1-qq)*18);
+  }
+  return sev;
+}
+function ghostSeverity(chains,headInBed,headPt,frame){
+  var bedSev=0,torsoSev=0,anyBed=false,anyTorso=false;
+  chains.forEach(function(chain){
+    var pts=chain[0],bedStates=chain[1],torsoStates=chain[2];
+    for(var i=0;i<pts.length-1;i++){
+      if(bedStates[i]!==0){anyBed=true;bedSev+=120}
+      if(torsoStates[i]!==0){anyTorso=true;torsoSev+=120}
+      if(!STANDING){
+        var iv=segBedBelowInterval(pts[i],pts[i+1]);
+        if(iv){
+          var dx=pts[i+1].x-pts[i].x,dy=pts[i+1].y-pts[i].y,dz=pts[i+1].z-pts[i].z;
+          var len=Math.sqrt(dx*dx+dy*dy+dz*dz)*(iv[1]-iv[0]);
+          var avgDepth=-((pts[i].z+dz*iv[0])+(pts[i].z+dz*iv[1]))/2;
+          bedSev+=len*(6+Math.min(54,Math.max(0,avgDepth)));
+        }
+      }
+      torsoSev+=segTorsoSeverity(frame,pts[i],pts[i+1]);
+    }
+  });
+  if(headInBed){anyBed=true;bedSev+=160+Math.min(54,Math.max(0,-headPt.z))*4}
+  return{any:anyBed||anyTorso,severity:bedSev+torsoSev,
+         bed:{any:anyBed,severity:bedSev},
+         torso:{any:anyTorso,severity:torsoSev}};
 }
 function computePoints(){
   var T=torsoBasis();
@@ -967,20 +1239,76 @@ function computePoints(){
       });
     });
   }
-  /* penetration in bed-local coordinates, before the bed tilt moves
-     bed and body together (their relative geometry does not change) */
-  P.pen={
-    aL:chainStates([P.aL.sh,P.aL.el,P.aL.wr,P.aL.tip]),
-    aR:chainStates([P.aR.sh,P.aR.el,P.aR.wr,P.aR.tip]),
-    lL:chainStates([P.lL.hip,P.lL.kn,P.lL.an,P.lL.toe]),
-    lR:chainStates([P.lR.hip,P.lR.kn,P.lR.an,P.lR.toe])
+  if(STANDING){
+    /* 立位： rotate the whole anatomical pose upright about the hip
+       centre — head toward +z, belly toward +y (the foot-end side,
+       so the 足元から camera position becomes 正面から）, the figure's
+       left still at +x. Every joint angle stays exactly the number
+       on its slider; there is no bed to avoid or to judge against. */
+    var pivot=P.hipC;
+    var standP=function(q){
+      var dx=q.x-pivot.x,dy=q.y-pivot.y,dz=q.z-pivot.z;
+      return v3(pivot.x+dx,pivot.y+dz,pivot.z-dy);
+    };
+    var standV=function(q){return v3(q.x,q.z,-q.y)};
+    T.dir=standV(T.dir);T.front=standV(T.front);T.side=standV(T.side);
+    T.shoulderC=standP(T.shoulderC);T.head=standP(T.head);P.head=T.head;
+    T.neckPivot=standP(T.neckPivot);P.neckPivot=T.neckPivot;
+    T.headDir=standV(T.headDir);T.headFront=standV(T.headFront);T.headSide=standV(T.headSide);
+    [P.aR,P.aL].forEach(function(a){
+      ['sh','el','wr','tip','sleeve'].forEach(function(k){a[k]=standP(a[k])});
+      ['upperFront','foreFront','palm','thumbDir','handDir'].forEach(function(k){a[k]=standV(a[k])});
+    });
+    [P.lR,P.lL].forEach(function(l){
+      ['hip','kn','an','toe'].forEach(function(k){l[k]=standP(l[k])});
+      ['thighFront','shinFront','dorsum','toeDir','footDir'].forEach(function(k){l[k]=standV(l[k])});
+    });
+  }
+  /* interference in bed-local coordinates, before the bed tilt moves
+     bed and body together (their relative geometry does not change).
+     The torso frame is anatomical — origin at the hip centre, axes
+     across / toward the head / toward the belly — already flipped
+     prone, rolled side-lying, or stood upright above, so the torso
+     test reads the same in every facing. In 立位 the bed is not
+     judged at all. */
+  var torsoFrame={origin:P.hipC,side:T.side,dir:T.dir,front:T.front};
+  var chainPts={
+    aL:[P.aL.sh,P.aL.el,P.aL.wr,P.aL.tip],
+    aR:[P.aR.sh,P.aR.el,P.aR.wr,P.aR.tip],
+    lL:[P.lL.hip,P.lL.kn,P.lL.an,P.lL.toe],
+    lR:[P.lR.hip,P.lR.kn,P.lR.an,P.lR.toe]
   };
-  P.headInBed=pointInBed(P.head)||pointInBed(P.neckPivot);
-  /* fingertip/toe in the bed, judged here in bed-local coordinates so
-     tilting the bed afterwards cannot change the answer */
-  P.distalInBed={aL:pointInBed(P.aL.tip),aR:pointInBed(P.aR.tip),
-                 lL:pointInBed(P.lL.toe),lR:pointInBed(P.lR.toe)};
-  if(BED_PITCH||BED_TILT){
+  P.pen={};var penBed={},penTorso={};
+  ['aL','aR','lL','lR'].forEach(function(k){
+    P.pen[k]=chainStates(chainPts[k],torsoFrame,!STANDING,true);
+    penBed[k]=chainStates(chainPts[k],torsoFrame,!STANDING,false);
+    penTorso[k]=chainStates(chainPts[k],torsoFrame,false,true);
+  });
+  P.headInBed=!STANDING&&(pointInBed(P.head)||pointInBed(P.neckPivot));
+  /* fingertip/toe in the bed or inside the torso, judged here in
+     bed-local coordinates so tilting the bed afterwards cannot
+     change the answer */
+  P.distalInBed={aL:!STANDING&&pointInBed(P.aL.tip),aR:!STANDING&&pointInBed(P.aR.tip),
+                 lL:!STANDING&&pointInBed(P.lL.toe),lR:!STANDING&&pointInBed(P.lR.toe)};
+  P.distalInBody={aL:pointInTorso(torsoFrame,P.aL.tip),aR:pointInTorso(torsoFrame,P.aR.tip),
+                  lL:pointInTorso(torsoFrame,P.lL.toe),lR:pointInTorso(torsoFrame,P.lR.toe)};
+  /* translucent anywhere = physically impossible here: every angle
+     number turns red, and for a switched-on 透過設定 target the
+     severity compares poses already inside it, so a manual move
+     that would deepen its interference can be refused */
+  P.ghost=ghostSeverity([
+    [chainPts.aL,penBed.aL,penTorso.aL],
+    [chainPts.aR,penBed.aR,penTorso.aR],
+    [chainPts.lL,penBed.lL,penTorso.lL],
+    [chainPts.lR,penBed.lR,penTorso.lR]
+  ],P.headInBed,P.head,torsoFrame);
+  if(P.distalInBed.aL||P.distalInBed.aR||P.distalInBed.lL||P.distalInBed.lR){
+    P.ghost.any=true;P.ghost.bed.any=true;
+  }
+  if(P.distalInBody.aL||P.distalInBody.aR||P.distalInBody.lL||P.distalInBody.lR){
+    P.ghost.any=true;P.ghost.torso.any=true;
+  }
+  if(!STANDING&&(BED_PITCH||BED_TILT)){
     T.dir=bedVec(T.dir);T.front=bedVec(T.front);T.side=bedVec(T.side);
     T.shoulderC=bedT(T.shoulderC);T.head=bedT(T.head);P.head=T.head;
     T.neckPivot=bedT(T.neckPivot);P.neckPivot=T.neckPivot;
@@ -996,6 +1324,112 @@ function computePoints(){
     P.hipC=bedT(P.hipC);
   }
   return P;
+}
+
+/* ----- 透過設定 constraint on manual angle changes ----- */
+function ghostInfo(){return computePoints().ghost}
+function snapshotPose(){
+  var o={};AXES.forEach(function(d){o[d.key]=S[d.key]});return o;
+}
+function restorePose(o){
+  AXES.forEach(function(d){S[d.key]=o[d.key]||0});
+  deriveShHoriz();
+}
+function anyGhostBlock(){return GHOST_BLOCK.torso||GHOST_BLOCK.bed}
+/* Verdict on one manual move under 透過設定, per switched-on
+   target (a switched-off target never blocks or flashes):
+   - 'blocked': the move would newly interfere with a switched-on
+     target, or deepen an interference that is already there
+     （腹臥位 / 側臥位 presets, or switching 透過設定 on while
+     translucent). The move is refused whole — operated axis and
+     linkage together — so the pose does not move at all, and the
+     red gradient flashes.
+   - 'ok': anything else, including holding or easing an existing
+     interference back out. */
+function interferenceDeepened(before,after,onlyBlocked){
+  var targets=['torso','bed'];
+  for(var i=0;i<targets.length;i++){
+    var t=targets[i];
+    if(onlyBlocked&&!GHOST_BLOCK[t])continue;
+    if(!after[t].any)continue;
+    if(!before[t].any)return true;
+    if(after[t].severity>before[t].severity+0.01)return true;
+  }
+  return false;
+}
+function ghostMoveVerdict(before,after){
+  return interferenceDeepened(before,after,true)?'blocked':'ok';
+}
+function poseDiffers(a,b){
+  for(var i=0;i<AXES.length;i++)if(a[AXES[i].key]!==b[AXES[i].key])return true;
+  return false;
+}
+function cancelPoseAnimation(){
+  if(typeof animId!=='undefined'&&animId)cancelAnimationFrame(animId);
+  animId=null;animTarget=null;
+}
+/* Thin red gradient over the whole screen: when a manual move is
+   refused because it would interfere with a switched-on 透過設定
+   target. Only ever for a switched-on target — 透過あり passes
+   through without it; throttled so pushing continuously against
+   the limit pulses instead of holding solid red. */
+var lastBlockFlash=0;
+function flashBlocked(){
+  if(!anyGhostBlock())return;
+  var now=Date.now();
+  if(now-lastBlockFlash<170)return;
+  lastBlockFlash=now;
+  var el=document.getElementById('blockFlash');
+  if(!el)return;
+  el.classList.remove('show');
+  void el.offsetWidth;
+  el.classList.add('show');
+}
+/* One manual axis operation. withLinkage=false applies the
+   operated axis alone, so the caller can judge whether that axis
+   by itself enters interference before letting the measurement
+   linkage move another joint (see setAxisManual). */
+function applyManualAxis(key,requested,withLinkage){
+  setAxisManual(key,requested,withLinkage);
+}
+/* One slider operation under 透過設定, judged in two trials from
+   the same starting pose: the operated axis alone, then the
+   operated axis with its linkage.
+   - If the operated axis alone would newly interfere or deepen
+     an interference, and the linkage would change another joint,
+     the linkage is not taken, whatever the switches say: another
+     joint never moves to dodge interference. When the
+     interference is with a 透過なし target the whole move is
+     refused — previous pose restored (the caller syncs the thumb
+     back to it), figure unmoved, red gradient flashing, the knee
+     (say) exactly as it was. When it is only with 透過あり
+     targets, the operated axis alone is taken: the limb passes
+     through translucent with red numbers, no red gradient, and
+     the other joint stays put.
+   - Otherwise the linked pose is taken, unless the linkage
+     itself would newly interfere with / deepen interference
+     against a 透過なし target, which is refused whole the same
+     way. The value is never trimmed back toward the surface.
+   Returns true when refused. */
+function attemptAxisManual(key,requested){
+  cancelPoseAnimation();
+  var before=ghostInfo(),snap=snapshotPose();
+  applyManualAxis(key,requested,false);
+  var operatedGhost=ghostInfo(),operatedSnap=snapshotPose();
+  restorePose(snap);
+  applyManualAxis(key,requested,true);
+  var linkedGhost=ghostInfo();
+  if(poseDiffers(operatedSnap,snapshotPose())&&
+     interferenceDeepened(before,operatedGhost,false)){
+    if(interferenceDeepened(before,operatedGhost,true)){
+      restorePose(snap);flashBlocked();return true;
+    }
+    restorePose(operatedSnap);return false;
+  }
+  if(ghostMoveVerdict(before,linkedGhost)==='blocked'){
+    restorePose(snap);flashBlocked();return true;
+  }
+  return false;
 }
 
 /* ----- camera basis + fit-to-stage projection ----- */
@@ -1017,7 +1451,14 @@ function updateProjection(){
   /* reference points: tilted bed corners + pillar base + room for a
      raised limb, so tilting the bed zooms out just enough to keep the
      raised end in frame */
-  var refs=[
+  /* 立位 has no bed to fit: the reference box hugs the standing
+     figure instead (head top z~255, feet z~-180, a little room
+     below the feet so the figure sits clear of the bottom panels,
+     arms and a forward forearm / thigh inside x 85–335, y 170–420) */
+  var refs=STANDING?[
+    v3(85,170,-245),v3(335,170,-245),v3(85,420,-245),v3(335,420,-245),
+    v3(85,170,265),v3(335,170,265),v3(85,420,265),v3(335,420,265)
+  ]:[
     v3(118,18,0),v3(302,18,0),v3(118,542,0),v3(302,542,0),
     v3(118,18,-44),v3(302,542,-44),v3(148,30,15),v3(272,94,15),
     v3(210,140,150),v3(210,360,150),v3(80,282,70),v3(340,282,70)
@@ -1059,19 +1500,25 @@ function updateProjection(){
      +/− zoom closes in, on purpose. Preview fits the left strip by the
      projected bounds alone (no side-view cap), so the figure keeps
      about its usual size from above and still fits whole from the side. */
-  var scale=PREVIEW?Math.min(availW/(maxX-minX),availH/(maxY-minY))*0.96
+  /* standing, the scale is capped by the figure's height (the 510
+     reference box) at every viewing angle, so looking down on the
+     standing figure is no closer than facing it; the 0.68 factor
+     keeps the feet above the bed-rotation / axis panels */
+  var scale=STANDING?Math.min(availW/(maxX-minX),availH/(maxY-minY),availH/510)*(PREVIEW?0.9:0.68)
+          :PREVIEW?Math.min(availW/(maxX-minX),availH/(maxY-minY))*0.96
                    :Math.min(availW/(maxX-minX),availH/(maxY-minY),availW/524)*0.8;
   PROJ={r:r,d:d,o:o,C:C,scale:scale,W:W,H:H,
         cx:(PREVIEW?8+figW/2:W/2)-scale*(minX+maxX)/2,
         cy:(PREVIEW?(pvSide?H/2:(H-axisH-6)/2):(18+(H-46))/2)-scale*(minY+maxY)/2};
   /* Reserve the band above the head for the fixed live readout
-     (pill bottom ~66): if the projected bed + figure would rise into
-     it — short stage, tilted bed, diagonal orbit — shift it down, and
-     shrink it only when it cannot fit between the readout and the
-     view-angle bar. On a normal portrait stage nothing moves. Zoom
+     (below the two-row legend, and below the version pill on a
+     narrow portrait stage — see labelTopFor): if the projected
+     bed + figure would rise into it — short stage, tilted bed,
+     diagonal orbit — shift it down, and shrink it only when it
+     cannot fit between the readout and the view-angle bar. Zoom
      below re-centres on the focused joint and overrides this. */
   if(!PREVIEW){
-    var bandTop=74,bandBottom=H-46;
+    var bandTop=labelTopFor(W,H)+32,bandBottom=H-46;
     var projH=(maxY-minY)*PROJ.scale;
     if(projH>bandBottom-bandTop){
       PROJ.scale*=(bandBottom-bandTop)/projH;
@@ -1224,9 +1671,10 @@ function setStripe(it,p,q,f,radius,width){
   setLine(it,vadd(vadd(p,vscale(v3(q.x-p.x,q.y-p.y,q.z-p.z),0.13)),vscale(f,radius)),
              vadd(vadd(p,vscale(v3(q.x-p.x,q.y-p.y,q.z-p.z),0.87)),vscale(f,radius)),width);
 }
-/* Draw one limb segment honouring its penetration state (chainStates):
-   opaque up to the bed entry point, translucent from there on. The
-   ghost item carries the translucent remainder of a split segment. */
+/* Draw one limb segment honouring its interference state
+   (chainStates): opaque up to the bed/torso entry point, translucent
+   from there on. The ghost item carries the translucent remainder
+   of a split segment. */
 var GHOST_OPACITY='0.28';
 function lerpP(p,q,t){return v3(p.x+(q.x-p.x)*t,p.y+(q.y-p.y)*t,p.z+(q.z-p.z)*t)}
 function drawSeg(main,ghost,p,q,width,state){
@@ -1284,6 +1732,9 @@ var baseRight=makePoly('#55677c','#475569',-140);
 var baseFoot=makePoly('#71839a','#475569',-140);
 var baseHead=makePoly('#71839a','#475569',-140);
 var hub=makeEllipse('#475569',-135);
+var BED_ITEMS=[bedTop,bedLeft,bedRight,bedFoot,bedHead,pillowTop,pillowSide,
+  pillowFoot,frameLeft,frameRight,frameFoot,frameHead,pillarLeft,pillarRight,
+  pillarFoot,pillarHead,baseTop,baseLeft,baseRight,baseFoot,baseHead,hub];
 /* back-support cushion, only while side-lying (behind the back, +x side) */
 var cushionTop=makePoly('#fde68a','#d9a441',-100);
 var cushionSide=makePoly('#f5cd6b','#d9a441',-100);
@@ -1355,9 +1806,13 @@ var AXIS_PREFIX={neckFlex:'頸部',neckRot:'頸部',neckLat:'頸部',
  elbow:'肘',forearm:'前腕',wristFlex:'手',wristDev:'手',
  hipFlex:'股',hipAbd:'股',hipRot:'股',knee:'膝',ankleFlex:'足',ankleInv:'足',ankleAbd:'足'};
 /* fixed readout position: pill top edge, centred horizontally.
-   40 clears the legend row (top:8, ~24 tall); the pill is ~26 tall,
-   so its bottom edge lands at ~66, above the head. */
-var LABEL_TOP=40;
+   54 clears the two-row legend (top:8, ~42 tall) and lines up with
+   the version pill under it. On a narrow portrait stage the centred
+   pill would slide under that version pill (its right edge is ~150),
+   so there the readout drops below it to 80; a short landscape stage
+   keeps 54 and slides sideways instead, so the figure keeps its
+   height. The pill is ~26 tall. */
+function labelTopFor(W,H){return (W<520&&H>=520)?80:54}
 var GROUP_JOINTS={neck:['neck'],shoulder:['shoulder'],elbow:['elbow'],
  wrist:['wrist'],hip:['hip'],knee:['knee','ankle']};
 var activeAxis='shFlex';
@@ -1377,6 +1832,8 @@ function syncAngleUI(){
       var text=fmtVal(d.key,S[d.key]);
       if(val.textContent!==text)val.textContent=text;
       val.classList.toggle('in-range',d.targetLo!==undefined&&S[d.key]>=d.targetLo&&S[d.key]<=d.targetHi);
+      /* translucent part anywhere: every angle number red */
+      val.classList.toggle('impossible',CURRENT_GHOST);
     }
     var sl=document.getElementById('slider-'+d.key);
     if(sl){
@@ -1393,12 +1850,17 @@ function syncAngleUI(){
 }
 
 function renderSim(){
-  syncAngleUI();
   updateProjection();
   var P=computePoints(),T=P.T;
+  CURRENT_GHOST=P.ghost.any;
+  var pvPanel=document.getElementById('previewPanel');
+  if(pvPanel)pvPanel.classList.toggle('impossible',CURRENT_GHOST);
+  syncAngleUI();
   /* front vectors point at the belly in every pose (down at the mattress
      when prone), so stripes/palm/sole colours need no facing flip here */
-  /* --- bed (tilts with the figure about the pillar hub) --- */
+  /* --- bed (tilts with the figure about the pillar hub);
+     立位 has no bed at all --- */
+  BED_ITEMS.forEach(function(it){it.el.style.display=STANDING?'none':''});
   var x0=118,x1=302,y0=18,y1=542;
   function bp(x,y,z){return bedT(v3(x,y,z))}
   setPoly(bedTop,[bp(x0,y0,0),bp(x1,y0,0),bp(x1,y1,0),bp(x0,y1,0)]);
@@ -1427,7 +1889,7 @@ function renderSim(){
   /* --- support cushion: behind the back side-lying, under the
      chest/abdomen prone (the pelvis rests raised on it) --- */
   var prone=(FACING==='down');
-  var showCushion=BODY_ROLL>45||prone;
+  var showCushion=!STANDING&&(BODY_ROLL>45||prone);
   [cushionTop,cushionSide,cushionFoot].forEach(function(it){it.el.style.display=showCushion?'':'none'});
   if(prone){
     setPoly(cushionTop,[bp(150,182,16),bp(270,182,16),bp(270,336,16),bp(150,336,16)]);
@@ -1449,6 +1911,7 @@ function renderSim(){
     }
     function sh(key,p,q,w,state){
       var it=shadows[key+s];
+      it.el.style.display=STANDING?'none':'';
       setLine(it,onMattress(p),onMattress(q),w);
       it.depth-=2;
       /* a segment through the bed casts almost no shadow on it */
@@ -1502,7 +1965,7 @@ function renderSim(){
   /* head through the mattress (e.g. strong neck flexion prone) fades too */
   headGroup.setAttribute('opacity',P.headInBed?GHOST_OPACITY:'1');
   neckLine.el.setAttribute('opacity',P.headInBed?GHOST_OPACITY:'1');
-  /* --- limbs: opaque until the bed entry point, translucent beyond --- */
+  /* --- limbs: opaque until the interference entry point, translucent beyond --- */
   [['L',P.aL,P.lL],['R',P.aR,P.lR]].forEach(function(t){
     var s=t[0],a=t[1],l=t[2],m=limbs[s];
     var penA=P.pen['a'+s],penL=P.pen['l'+s];
@@ -1516,8 +1979,8 @@ function renderSim(){
     /* sole (light) vs dorsum (saturated), whichever faces the camera */
     m.foot.el.setAttribute('fill',vdot(l.dorsum,PROJ.o)>0?PART.ankle.main:PART.ankle.front);
     /* the foot ellipse cannot split, so it fades whole once the chain
-       has penetrated at or before it, or its toe is in the bed */
-    var footGhost=(penL[2]===2||P.distalInBed['l'+s]);
+       has interfered at or before it, or its toe is in the bed/torso */
+    var footGhost=(penL[2]===2||P.distalInBed['l'+s]||P.distalInBody['l'+s]);
     m.foot.el.setAttribute('opacity',footGhost?GHOST_OPACITY:'1');
     setLine(m.toe,
       vadd(vadd(l.an,vscale(l.footDir,22)),vscale(l.toeDir,7)),
@@ -1536,7 +1999,7 @@ function renderSim(){
     var flat=0.45+0.55*Math.abs(palmFacing);
     setEllipse(m.hand,a.wr,a.tip,12,18,flat);
     m.hand.el.setAttribute('fill',palmFacing>0?PART.wrist.front:PART.wrist.main);
-    var handGhost=(penA[2]===2||P.distalInBed['a'+s]);
+    var handGhost=(penA[2]===2||P.distalInBed['a'+s]||P.distalInBody['a'+s]);
     m.hand.el.setAttribute('opacity',handGhost?GHOST_OPACITY:'1');
     m.thumb.bias=palmFacing>0?2:-2;
     var thumbA=vadd(vadd(a.wr,vscale(a.handDir,8)),vscale(a.thumbDir,9));
@@ -1575,18 +2038,32 @@ function renderSim(){
   lt.setAttribute('x',PROJ.W/2);
   lt.setAttribute('y',0);
   var bb=lt.getBBox();
-  /* centre stays fixed; only a long readout on a narrow stage slides
-     sideways, just enough to stay clear of the カスタム stack at the
-     top right (88 wide + 8 margin) and of the left edge */
-  var shiftX=0;
-  if(bb.x+bb.width+9>PROJ.W-104)shiftX=(PROJ.W-104)-(bb.x+bb.width+9);
-  if(bb.x+shiftX-9<4)shiftX=4-(bb.x-9);
+  var labelTop=labelTopFor(PROJ.W,PROJ.H);
+  /* centre stays fixed; only a readout on a narrow stage slides
+     sideways, just enough to stay clear of the version pill at the
+     top left (right edge ~150, when the readout shares its row),
+     the カスタム stack at the top right (88 wide + 8 margin) and
+     the left edge. A readout too wide for the gap centres in it. */
+  var shiftX=0,bgW=bb.width+18;
+  var minLeft=(labelTop===54)?150:4,maxRight=PROJ.W-104;
+  if(bgW<=maxRight-minLeft){
+    if(bb.x-9<minLeft)shiftX=minLeft-(bb.x-9);
+    if(bb.x+shiftX-9+bgW>maxRight)shiftX=maxRight-bgW-(bb.x-9);
+  }else if(labelTop===54){
+    shiftX=(minLeft+maxRight)/2-bgW/2-(bb.x-9);
+  }else{
+    if(bb.x+bgW-9>maxRight)shiftX=maxRight-(bb.x+bgW-9);
+    if(bb.x+shiftX-9<4)shiftX=4-(bb.x-9);
+  }
   lt.setAttribute('x',PROJ.W/2+shiftX);
-  lt.setAttribute('y',LABEL_TOP+4-bb.y);
+  lt.setAttribute('y',labelTop+4-bb.y);
   var bg=document.getElementById('lblBg');
-  bg.setAttribute('stroke',PART[lj].main);
+  /* the live readout over the head turns red with the slider numbers
+     while any part is translucent from interference */
+  lt.style.fill=CURRENT_GHOST?'var(--danger)':'';
+  bg.setAttribute('stroke',CURRENT_GHOST?'#dc2626':PART[lj].main);
   bg.setAttribute('x',bb.x+shiftX-9);
-  bg.setAttribute('y',LABEL_TOP);
+  bg.setAttribute('y',labelTop);
   bg.setAttribute('width',bb.width+18);
   bg.setAttribute('height',bb.height+8);
   }
@@ -1618,8 +2095,15 @@ AXES.forEach(function(d){
     /* linkage fires on every boundary crossing, in either direction,
        and not at all within a zone (see setAxisManual); the shoulder
        flexion / abduction / horizontal sliders instead rewrite each
-       other continuously, as derived readouts of one arm direction */
-    setAxisManual(d.key,Number(e.target.value));activeAxis=d.key;setCustomPose();
+       other continuously, as derived readouts of one arm direction.
+       Under 透過なし a value that would interfere with a
+       switched-on target is refused whole (attemptAxisManual),
+       the pose does not move, the red gradient flashes, and the
+       thumb is synced back below, so thumb and number stay
+       together; under 透過あり it passes through translucent.
+       Either way, a value that itself enters interference never
+       lets the linkage move another joint to dodge it. */
+    attemptAxisManual(d.key,Number(e.target.value));activeAxis=d.key;setCustomPose();
     /* reflect any linked axis in its slider and beside-slider value
        right away, before the figure redraw */
     syncAngleUI();renderSim();
@@ -1643,7 +2127,7 @@ PRESETS.forEach(function(p){
   b.addEventListener('click',function(){applyPreset(p.id,true)});
   presetRow.appendChild(b);
 });
-var currentPreset='basic';
+var currentPreset='surg-supine';
 function markPreset(){
   presetRow.querySelectorAll('.preset-btn').forEach(function(b){b.classList.toggle('active',b.dataset.id===currentPreset)});
 }
@@ -1688,6 +2172,31 @@ function animatePose(target,rollTo,liftTo,dropTo,animate,bedPitchTo,bedTiltTo){
   }
   animId=requestAnimationFrame(step);
 }
+/* Switching between 立位 (no bed, upright) and a bed position is a
+   scene change, like the prone flip: the figure stands / lies at
+   once and the joint angles then animate. The camera follows only
+   where the current view would be unreadable in the new scene —
+   entering 立位 from near the top moves to 正面から (the foot-end
+   camera position), leaving 立位 while facing the figure moves
+   back to 真上から — while a side view, readable in both scenes,
+   is kept. The third camera button reads 正面から while standing. */
+function setStandingMode(next){
+  next=!!next;
+  if(next===STANDING){updateBedUI();return}
+  if(next){
+    if(camPitch<55){camPitch=82;camAz=0;camDelta=0}
+  }else if(camPitch>55&&Math.abs(normAz(camScreenAz()))<55){
+    camPitch=0;camAz=90;camDelta=90;
+  }
+  STANDING=next;
+  document.querySelectorAll('.cam-btn').forEach(function(b){
+    if(b.dataset.cam==='under')b.textContent=STANDING?'正面から':'足元から';
+  });
+  simSvg.setAttribute('aria-label',STANDING
+    ?'ベッドのない立位の人型。画角を変えると横や上から見た姿になります'
+    :'ベッドに横たわる人型。画角を変えるとベッドを横から見た姿になります');
+  updateBedUI();
+}
 function applyPreset(id,animate){
   var p=null;PRESETS.forEach(function(x){if(x.id===id)p=x});
   if(!p)return;
@@ -1695,9 +2204,11 @@ function applyPreset(id,animate){
   if(typeof pendingRecallSlot!=='undefined')pendingRecallSlot=0;
   if(typeof customHint!=='undefined'&&customHint)customHint.classList.remove('show');
   FACING=p.face||'up';
+  setStandingMode(p.standing);
   var target={};AXES.forEach(function(d){target[d.key]=p.v[d.key]||0});
   /* choosing a 体位 returns the bed rotation to flat */
   animatePose(target,p.roll||0,p.lift||0,p.legDrop||0,animate,0,0);
+  applyCam();
 }
 
 /* ===== Custom slots (カスタム1–3 + 保存) =====
@@ -1766,8 +2277,10 @@ customBtns.forEach(function(b){
       customHint.classList.remove('show');
       currentPreset='custom'+selectedSlot;markPreset();
       FACING=saved.facing;
+      setStandingMode(saved.standing);
       /* recall restores the bed rotation saved with the slot, too */
       animatePose(saved.v,saved.roll,saved.lift,saved.legDrop,true,saved.bedPitch||0,saved.bedTilt||0);
+      applyCam();
     }else if(saved){
       /* unsaved pose on the figure: select only, keep it for 保存;
          a second tap on this slot recalls the saved pose instead */
@@ -1793,7 +2306,7 @@ saveBtn.addEventListener('click',function(){
     renderSim();
   }
   var v={};AXES.forEach(function(d){v[d.key]=S[d.key]});
-  customSlots[selectedSlot-1]={v:v,facing:FACING,roll:BODY_ROLL,lift:BODY_LIFT,legDrop:BODY_LEG_DROP,bedPitch:BED_PITCH,bedTilt:BED_TILT};
+  customSlots[selectedSlot-1]={v:v,facing:FACING,standing:STANDING,roll:BODY_ROLL,lift:BODY_LIFT,legDrop:BODY_LEG_DROP,bedPitch:BED_PITCH,bedTilt:BED_TILT};
   currentPreset='custom'+selectedSlot;markPreset();
   updateCustomUI();
   pendingRecallSlot=0;
@@ -1808,6 +2321,15 @@ updateCustomUI();
 var bedPitchEl=document.getElementById('bedPitch');
 var bedTiltEl=document.getElementById('bedTilt');
 function updateBedUI(){
+  /* 立位 has no bed: the rotation panel greys out and its sliders
+     disable until a bed position returns */
+  var bedCtl=document.getElementById('bedCtl');
+  if(bedCtl){
+    bedCtl.classList.toggle('disabled',STANDING);
+    bedCtl.setAttribute('aria-disabled',STANDING?'true':'false');
+  }
+  if(typeof bedPitchEl!=='undefined'&&bedPitchEl)bedPitchEl.disabled=STANDING;
+  if(typeof bedTiltEl!=='undefined'&&bedTiltEl)bedTiltEl.disabled=STANDING;
   /* keep the sliders themselves in step, so a preset returning the bed
      to flat (or a custom recall) moves them along with the figure */
   if(typeof bedPitchEl!=='undefined'&&bedPitchEl&&Number(bedPitchEl.value)!==BED_PITCH)bedPitchEl.value=BED_PITCH;
@@ -1818,9 +2340,11 @@ function updateBedUI(){
     BED_TILT>0?'右傾 '+BED_TILT+'°':BED_TILT<0?'左傾 '+(-BED_TILT)+'°':'水平 0°';
 }
 bedPitchEl.addEventListener('input',function(){
+  if(STANDING)return;
   BED_PITCH=Number(bedPitchEl.value);updateBedUI();setCustomPose();renderSim();
 });
 bedTiltEl.addEventListener('input',function(){
+  if(STANDING)return;
   BED_TILT=Number(bedTiltEl.value);updateBedUI();setCustomPose();renderSim();
 });
 updateBedUI();
@@ -1977,7 +2501,9 @@ window.addEventListener('resize',renderSim);
 
 /* ===== Joint dragging: two axes at once on ball / ellipsoid joints =====
    Horizontal drag = abduction / deviation (sign follows the limb the
-   handle is on), vertical drag = flexion etc. */
+   handle is on), vertical drag = flexion etc. The knee is inverted
+   against the elbow: swiping down on the knee handle flexes it and
+   swiping up extends it. */
 var HANDLE_GROUP={neck:'neck',shoulder:'shoulder',elbow:'elbow',wrist:'wrist',hip:'hip',knee:'knee',ankle:'knee'};
 var DRAG_AXES={
  neck:[['neckLat',-0.4,'x',false],['neckFlex',0.4,'y',false]],
@@ -1985,10 +2511,53 @@ var DRAG_AXES={
  elbow:[['elbow',-0.6,'y',false]],
  wrist:[['wristDev',-0.5,'x',true],['wristFlex',-0.5,'y',false]],
  hip:[['hipAbd',0.4,'x',true],['hipFlex',-0.5,'y',false]],
- knee:[['knee',-0.6,'y',false]],
+ knee:[['knee',0.6,'y',false]],
  ankle:[['ankleAbd',0.4,'x',true],['ankleFlex',-0.4,'y',false]]
 };
 var drag=null;
+/* Apply one drag position (dx, dy from the grab point) to the pose.
+   Split out so the 透過設定 constraint can trial the position from
+   a snapshot — dragged axes alone (withLinkage=false) against the
+   linked pose — and refuse it whole if it would deepen
+   interference; drag.start rebasing for linkage is part of the
+   trialled state. */
+function applyDragDelta(dx,dy,withLinkage){
+  var best=null,bestAmt=-1;
+  var deltas={},skip={};
+  DRAG_AXES[drag.joint].forEach(function(m){
+    /* prone the limb's outward direction on screen is flipped */
+    var coef=m[3]?m[1]*drag.side*(FACING==='down'?-1:1):m[1];
+    deltas[m[0]]=(m[2]==='x'?dx:dy)*coef;
+  });
+  DRAG_AXES[drag.joint].forEach(function(m){
+    var delta=deltas[m[0]];
+    if(Math.abs(delta)>bestAmt){bestAmt=Math.abs(delta);best=m[0]}
+    if(skip[m[0]])return;
+    var before={};
+    DRAG_AXES[drag.joint].forEach(function(o){before[o[0]]=S[o[0]]});
+    /* linkage fires on every boundary crossing during the drag, back
+       and forth across it, not once per gesture (see setAxisManual);
+       whether the dragged pose may be taken, and whether the
+       linkage may move another joint at all near interference, is
+       judged by the caller under 透過設定 */
+    applyManualAxis(m[0],clampV(m[0],drag.start[m[0]]+delta),withLinkage);
+    /* If that operation moved the handle's other axis (ankle
+       abduction setting ankle flexion), rebase that axis on the
+       moved value and skip it for this move, so the drag does not
+       immediately overwrite the linkage with its pre-crossing start
+       value; further drag movement then adjusts from the linked value. */
+    DRAG_AXES[drag.joint].forEach(function(o){
+      if(o[0]!==m[0]&&S[o[0]]!==before[o[0]]){
+        drag.start[o[0]]=S[o[0]]-deltas[o[0]];
+        skip[o[0]]=true;
+      }
+    });
+  });
+  return best;
+}
+function copyDragStart(){
+  var o={};for(var k in drag.start)o[k]=drag.start[k];return o;
+}
 simSvg.querySelectorAll('.handle').forEach(function(h){
   h.addEventListener('pointerdown',function(e){
     if(PREVIEW)return;
@@ -1996,7 +2565,7 @@ simSvg.querySelectorAll('.handle').forEach(function(h){
     var joint=h.dataset.joint;
     selectGroup(HANDLE_GROUP[joint]);
     var start={};DRAG_AXES[joint].forEach(function(m){start[m[0]]=S[m[0]]});
-    drag={joint:joint,x:e.clientX,y:e.clientY,start:start,side:HANDLE_SIDE};
+    drag={joint:joint,x:e.clientX,y:e.clientY,start:start,side:HANDLE_SIDE,lastDx:0,lastDy:0};
     try{h.setPointerCapture(e.pointerId)}catch(err){}
     DRAG_AXES[joint].forEach(function(m){
       var row=document.getElementById('row-'+m[0]);if(row)row.classList.add('hl');
@@ -2005,35 +2574,42 @@ simSvg.querySelectorAll('.handle').forEach(function(h){
   h.addEventListener('pointermove',function(e){
     if(!drag||drag.joint!==h.dataset.joint)return;
     var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-    var best=null,bestAmt=-1;
-    var deltas={},skip={};
-    DRAG_AXES[drag.joint].forEach(function(m){
-      /* prone the limb's outward direction on screen is flipped */
-      var coef=m[3]?m[1]*drag.side*(FACING==='down'?-1:1):m[1];
-      deltas[m[0]]=(m[2]==='x'?dx:dy)*coef;
-    });
-    DRAG_AXES[drag.joint].forEach(function(m){
-      var delta=deltas[m[0]];
-      if(Math.abs(delta)>bestAmt){bestAmt=Math.abs(delta);best=m[0]}
-      if(skip[m[0]])return;
-      var before={};
-      DRAG_AXES[drag.joint].forEach(function(o){before[o[0]]=S[o[0]]});
-      /* linkage fires on every boundary crossing during the drag, back
-         and forth across it, not once per gesture (see setAxisManual) */
-      setAxisManual(m[0],clampV(m[0],drag.start[m[0]]+delta));
-      /* If that operation moved the handle's other axis (ankle
-         abduction setting ankle flexion), rebase that axis on the
-         moved value and skip
-         it for this move, so the drag does not immediately overwrite
-         the linkage with its pre-crossing start value; further drag
-         movement then adjusts from the linked value. */
-      DRAG_AXES[drag.joint].forEach(function(o){
-        if(o[0]!==m[0]&&S[o[0]]!==before[o[0]]){
-          drag.start[o[0]]=S[o[0]]-deltas[o[0]];
-          skip[o[0]]=true;
-        }
-      });
-    });
+    /* The pointer position is trialled twice from the same pose,
+       as in attemptAxisManual: dragged axes alone, then with
+       linkage. If the dragged axes alone would newly interfere or
+       deepen an interference and the linkage would move another
+       joint, the linkage is not taken — against a 透過なし target
+       the whole position is refused (pose and drag base restored,
+       figure unmoved, red gradient flashing, throttled in
+       flashBlocked; dragging back follows the pointer again),
+       against 透過あり targets alone the dragged axes are taken
+       translucent with the other joint as it was. Otherwise the
+       linked position is taken unless it would interfere with a
+       透過なし target. The drag is never walked back to just
+       clear of the bed/torso surface. */
+    cancelPoseAnimation();
+    var before=ghostInfo(),snap=snapshotPose(),startSnap=copyDragStart();
+    var best=applyDragDelta(dx,dy,false);
+    var operatedGhost=ghostInfo(),operatedSnap=snapshotPose(),
+        operatedStart=copyDragStart();
+    restorePose(snap);drag.start=startSnap;drag.start=copyDragStart();
+    applyDragDelta(dx,dy,true);
+    var linkedGhost=ghostInfo();
+    if(poseDiffers(operatedSnap,snapshotPose())&&
+       interferenceDeepened(before,operatedGhost,false)){
+      if(interferenceDeepened(before,operatedGhost,true)){
+        restorePose(snap);drag.start=startSnap;
+        flashBlocked();
+      }else{
+        restorePose(operatedSnap);drag.start=operatedStart;
+        drag.lastDx=dx;drag.lastDy=dy;
+      }
+    }else if(ghostMoveVerdict(before,linkedGhost)==='blocked'){
+      restorePose(snap);drag.start=startSnap;
+      flashBlocked();
+    }else{
+      drag.lastDx=dx;drag.lastDy=dy;
+    }
     if(best)activeAxis=best;
     setCustomPose();syncAngleUI();renderSim();
   });
@@ -2127,6 +2703,76 @@ function exitPreview(){
   renderSim();
 }
 document.getElementById('previewBtn').addEventListener('click',enterPreview);
+/* 透過設定： the plain button under the preview button opens a
+   dialog with one switch per target — 体幹 and ベッド — each turning
+   透過なし on or off for that target alone. Turning a switch on
+   freezes any preset animation where it is, so the figure cannot
+   glide into a translucent pose afterwards; the pose itself is not
+   moved, so switching on while already translucent （腹臥位 / 側臥位）
+   simply bars deepening that target's interference from there,
+   while easing back out stays allowed. No red gradient on the
+   switch itself — that is only for a manual move refused because
+   it would interfere. Each row's description toggles with its switch,
+   saying what that state does. The button's red dot shows while
+   either switch is on. */
+var ghostSettingsBtn=document.getElementById('ghostSettingsBtn');
+var ghostDialog=document.getElementById('ghostDialog');
+var ghostTorsoSwitch=document.getElementById('ghostTorsoSwitch');
+var ghostBedSwitch=document.getElementById('ghostBedSwitch');
+var ghostTorsoDesc=document.getElementById('ghostTorsoDesc');
+var ghostBedDesc=document.getElementById('ghostBedDesc');
+var ghostDialogClose=document.getElementById('ghostDialogClose');
+function updateGhostSettingsUI(){
+  ghostTorsoSwitch.setAttribute('aria-checked',GHOST_BLOCK.torso?'true':'false');
+  ghostBedSwitch.setAttribute('aria-checked',GHOST_BLOCK.bed?'true':'false');
+  /* the description under each name toggles with its switch */
+  ghostTorsoDesc.textContent=GHOST_BLOCK.torso
+    ?'透過なし：体幹に干渉する動きは受け付けず、その場で止まって赤く光る。他関節を動かして回避しない'
+    :'透過あり：体幹に干渉した部分は透過表示になり、そのまま動かせる。干渉に入る動きでは他関節を連動させない';
+  ghostBedDesc.textContent=GHOST_BLOCK.bed
+    ?'透過なし：ベッドに干渉する動きは受け付けず、その場で止まって赤く光る。他関節を動かして回避しない'
+    :'透過あり：ベッドに干渉した部分は透過表示になり、そのまま動かせる。干渉に入る動きでは他関節を連動させない';
+  ghostSettingsBtn.classList.toggle('has-block',anyGhostBlock());
+  ghostSettingsBtn.setAttribute('aria-label',
+    '透過設定：体幹の透過なしは'+(GHOST_BLOCK.torso?'オン':'オフ')+
+    '、ベッドの透過なしは'+(GHOST_BLOCK.bed?'オン':'オフ')+
+    '。タップで切り替えるダイアログを開く');
+}
+function setGhostBlock(target,on){
+  if(on&&!GHOST_BLOCK[target])cancelPoseAnimation();
+  GHOST_BLOCK[target]=on;
+  if(!anyGhostBlock())document.getElementById('blockFlash').classList.remove('show');
+  updateGhostSettingsUI();
+  renderSim();
+}
+function openGhostDialog(){
+  updateGhostSettingsUI();
+  ghostDialog.hidden=false;
+  ghostTorsoSwitch.focus();
+}
+function closeGhostDialog(){
+  ghostDialog.hidden=true;
+  ghostSettingsBtn.focus();
+}
+ghostSettingsBtn.addEventListener('click',openGhostDialog);
+ghostDialogClose.addEventListener('click',closeGhostDialog);
+ghostTorsoSwitch.addEventListener('click',function(){setGhostBlock('torso',!GHOST_BLOCK.torso)});
+ghostBedSwitch.addEventListener('click',function(){setGhostBlock('bed',!GHOST_BLOCK.bed)});
+ghostDialog.addEventListener('click',function(e){
+  if(e.target===ghostDialog)closeGhostDialog();
+});
+document.addEventListener('keydown',function(e){
+  if(ghostDialog.hidden)return;
+  if(e.key==='Escape'||e.key==='Esc'){closeGhostDialog();return}
+  if(e.key!=='Tab')return;
+  var focusables=[ghostTorsoSwitch,ghostBedSwitch,ghostDialogClose];
+  var i=focusables.indexOf(document.activeElement);
+  e.preventDefault();
+  var next=e.shiftKey?(i<=0?focusables.length-1:i-1)
+                     :(i===focusables.length-1?0:i+1);
+  focusables[next].focus();
+});
+updateGhostSettingsUI();
 document.getElementById('previewExit').addEventListener('click',exitPreview);
 document.addEventListener('keydown',function(e){
   if(PREVIEW&&(e.key==='Escape'||e.key==='Esc'))exitPreview();
@@ -2134,7 +2780,7 @@ document.addEventListener('keydown',function(e){
 
 selectGroup('shoulder');
 applyCam();
-applyPreset('basic',false);
+applyPreset('surg-supine',false);
 </script>
 </body>
 </html>
