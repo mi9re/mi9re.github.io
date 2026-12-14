@@ -36,6 +36,12 @@ svg{display:block}
 .lg-front{background:#f8fafc;border:1px solid #94a3b8}
 .lg-back{background:#334155}
 .lg-ghost{background:rgba(15,118,110,.28);border:1px dashed #0f766e}
+/* sample of a slider value inside the 良肢位 range: same teal-on-light
+   styling as .arow-val.in-range, so 緑数字＝良肢位 reads at a glance */
+.lg-good{color:var(--teal);background:var(--teal-light);border-radius:6px;padding:1px 5px;line-height:1.25;font-variant-numeric:tabular-nums}
+/* narrow portrait: trim the legend a little so the added 良肢位 entry
+   still clears the カスタム stack at the top right */
+@media(max-width:430px){.legend{font-size:9.5px;gap:3px;padding:3px 7px}.legend i{width:10px}.lg-good{padding:1px 4px}}
 /* version + update date, small in the corner under the legend, so a
    bug report can name the build it happened on */
 .version{position:absolute;top:36px;left:8px;z-index:2;font-size:10.5px;font-weight:800;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 9px;pointer-events:none;opacity:.94;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -210,12 +216,19 @@ body.preview .pv-bottom{display:flex}
   .sim-cam-bar{bottom:6px}
   .cam-btn{min-height:30px;font-size:11.5px;padding:5px 4px}
 }
+/* mid landscape: the figure frame is half the width, so the legend
+   (now with the 良肢位 entry) trims down to clear the カスタム stack */
+@media(orientation:landscape) and (max-width:900px){
+  .legend{font-size:10px;gap:3px;padding:4px 8px}
+  .legend i{width:11px}
+  .lg-good{padding:1px 4px}
+}
 /* narrow landscape: the figure frame is only half of an already small
    width, so the bed panel and legend trim down to leave the axis panel
    a readable width, and the right half's slider rows tighten. */
 @media(orientation:landscape) and (max-width:760px){
-  .legend{font-size:10px;gap:4px;padding:3px 8px}
-  .legend i{width:12px}
+  .legend{font-size:9.5px;gap:3px;padding:3px 7px}
+  .legend i{width:10px}
   .bed-ctl{width:158px;padding:6px 8px 7px}
   .bed-row{gap:5px}
   .bed-row input[type=range]{min-width:32px}
@@ -282,8 +295,8 @@ body.preview .pv-bottom{display:flex}
           </g>
         </svg>
       </div>
-      <span class="legend"><i class="lg-front"></i>前面<i class="lg-back"></i>背面<i class="lg-ghost"></i>ベッド貫通部</span>
-      <span class="version" aria-label="バージョン47、2026年12月14日更新">v47・2026-12-14更新</span>
+      <span class="legend" aria-label="凡例：前面、背面、ベッド貫通部、緑の数字は良肢位の範囲"><i class="lg-front"></i>前面<i class="lg-back"></i>背面<i class="lg-ghost"></i>ベッド貫通部<span class="lg-good">24°</span>良肢位</span>
+      <span class="version" aria-label="バージョン2.0.0、2026年12月14日更新">ver2.0.0・2026-12-14更新</span>
       <div class="custom-ctl" aria-label="カスタム肢位の保存と呼び出し">
         <button class="custom-btn" data-slot="1" type="button" aria-pressed="false">カスタム1<span class="slot-dot" aria-hidden="true"></span></button>
         <button class="custom-btn" data-slot="2" type="button" aria-pressed="false">カスタム2<span class="slot-dot" aria-hidden="true"></span></button>
@@ -367,7 +380,17 @@ var GROUPS=[
  {id:'hip',tab:'股・球関節'},
  {id:'knee',tab:'膝・足'}
 ];
-/* targetLo/Hi = 良肢位 (表2) where it gives one; value turns teal inside it */
+/* targetLo/Hi = 良肢位 per the 「基本肢位と良肢位」 figure the user
+   supplied on 2026-12-14; the slider value turns teal (green) inside it.
+   Figure values: shoulder abduction 10–30° (flexion / rotation only
+   "顔に手が届く角度" — no number, so shFlex / shRot get no green range),
+   elbow flexion 90°, forearm pronation/supination neutral, wrist
+   dorsiflexion 10–20°, hip flexion 10–30° with abduction/adduction
+   neutral and external rotation 0–10°, knee flexion 10°, ankle
+   dorsiflexion/plantarflexion 0°. Where the figure gives a single
+   point or a neutral position, the green band is ±5° around it
+   (「なるべく近づけるように」), the tolerance already used for the
+   elbow, forearm and knee. */
 var AXES=[
  {key:'neckFlex',group:'neck',name:'屈曲／伸展',min:-50,max:60,pos:'屈曲',neg:'伸展',zero:'中立'},
  {key:'neckRot',group:'neck',name:'回旋（右／左）',min:-60,max:60,pos:'右回旋',neg:'左回旋',zero:'中立'},
@@ -375,13 +398,13 @@ var AXES=[
  {key:'shFlex',group:'shoulder',name:'屈曲／伸展',min:-50,max:180,pos:'屈曲',neg:'伸展',zero:'中立'},
  /* 肩内転は主表では0°、その他の検査法（肩20°／45°屈曲位・立位）で0–75°。
     新しいスライダーは増やさず、既存の外転／内転スライダーの負方向で設定する */
- {key:'shAbd',group:'shoulder',name:'外転／内転',min:-75,max:180,pos:'外転',neg:'内転',zero:'中立',targetLo:0,targetHi:30},
+ {key:'shAbd',group:'shoulder',name:'外転／内転',min:-75,max:180,pos:'外転',neg:'内転',zero:'中立',targetLo:10,targetHi:30},
  /* 肩回旋の可動範囲は測定法で変わる（主法 外旋60°／内旋80°、肩90°外転位の
     その他の検査法 外旋90°／内旋70°）が、スライダーの目盛り自体は両法の
     合併範囲 −80〜90° に固定する。目盛りを切り替えると角度が同じでも
     つまみ位置だけが跳び、横の数値と食い違って見えるため。実際に設定
     できる範囲は axisLimits / clampV が測定法どおりに制限する */
- {key:'shRot',group:'shoulder',name:'外旋／内旋',min:-80,max:90,pos:'外旋',neg:'内旋',zero:'中立',targetLo:15,targetHi:25},
+ {key:'shRot',group:'shoulder',name:'外旋／内旋',min:-80,max:90,pos:'外旋',neg:'内旋',zero:'中立'},
  /* 水平屈曲／伸展は独立した軸ではなく、腕の挙上面の向きを屈曲・外転の
     成分から逆算した表示（deriveShHoriz）。測定の参考可動域は肩90°外転位で
     水平屈曲135°・水平伸展30°だが、挙上面そのものは全周を向き得るため
@@ -391,11 +414,11 @@ var AXES=[
  {key:'forearm',group:'elbow',name:'前腕 回外／回内',min:-90,max:90,pos:'回外',neg:'回内',zero:'中間位',targetLo:-5,targetHi:5},
  {key:'wristFlex',group:'wrist',name:'背屈／掌屈',min:-90,max:70,pos:'背屈',neg:'掌屈',zero:'中間位',targetLo:10,targetHi:20},
  {key:'wristDev',group:'wrist',name:'尺屈／橈屈',min:-25,max:55,pos:'尺屈',neg:'橈屈',zero:'中間位'},
- {key:'hipFlex',group:'hip',name:'屈曲／伸展',min:-15,max:125,pos:'屈曲',neg:'伸展',zero:'中立',targetLo:15,targetHi:30},
- {key:'hipAbd',group:'hip',name:'外転／内転',min:-20,max:45,pos:'外転',neg:'内転',zero:'中立',targetLo:0,targetHi:10},
+ {key:'hipFlex',group:'hip',name:'屈曲／伸展',min:-15,max:125,pos:'屈曲',neg:'伸展',zero:'中立',targetLo:10,targetHi:30},
+ {key:'hipAbd',group:'hip',name:'外転／内転',min:-20,max:45,pos:'外転',neg:'内転',zero:'中立',targetLo:-5,targetHi:5},
  {key:'hipRot',group:'hip',name:'外旋／内旋',min:-45,max:45,pos:'外旋',neg:'内旋',zero:'中立',targetLo:0,targetHi:10},
  {key:'knee',group:'knee',name:'膝 屈曲／伸展',min:0,max:130,pos:'屈曲',neg:'伸展',zero:'伸展位',targetLo:5,targetHi:15},
- {key:'ankleFlex',group:'knee',name:'足 背屈／底屈',min:-45,max:20,pos:'背屈',neg:'底屈',zero:'中間位',targetLo:-10,targetHi:10},
+ {key:'ankleFlex',group:'knee',name:'足 背屈／底屈',min:-45,max:20,pos:'背屈',neg:'底屈',zero:'中間位',targetLo:-5,targetHi:5},
  {key:'ankleInv',group:'knee',name:'足 内／外がえし',min:-20,max:30,pos:'内がえし',neg:'外がえし',zero:'中間位'},
  {key:'ankleAbd',group:'knee',name:'足 外転／内転',min:-20,max:10,pos:'外転',neg:'内転',zero:'中間位'}
 ];
@@ -427,7 +450,14 @@ var AXIS_INFO={
 };
 var PRESETS=[
  {id:'basic',name:'基本肢位',v:{}},
- {id:'ryo',name:'良肢位',v:{shAbd:15,shRot:20,elbow:90,wristFlex:15,hipFlex:20,hipAbd:5,hipRot:5,knee:10}},
+ /* 良肢位 preset: mid-values of the figure's ranges (shoulder abduction
+    20° within 10–30°, wrist dorsiflexion 15° within 10–20°, hip flexion
+    20° within 10–30°, hip external rotation 5° within 0–10°), the
+    figure's single values as given (elbow 90°, knee 10°), forearm /
+    hip abduction-adduction / ankle neutral. Shoulder rotation has no
+    number in the figure ("顔に手が届く角度"), so 20° stays as a
+    representative value and carries no green range. */
+ {id:'ryo',name:'良肢位',v:{shAbd:20,shRot:20,elbow:90,wristFlex:15,hipFlex:20,hipRot:5,knee:10}},
  {id:'surg-supine',name:'仰臥位',v:{shAbd:15,elbow:10,hipAbd:5,knee:5}},
  /* 砕石位の初期値: 肩 外転70°・肘 屈曲0°・前腕 回内90°・
     股 屈曲15–30°/外転0–10°/外旋0–10°・膝 屈曲10–30°（45°以内）・足 底屈0–10° */
