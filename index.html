@@ -36,6 +36,9 @@ svg{display:block}
 .lg-front{background:#f8fafc;border:1px solid #94a3b8}
 .lg-back{background:#334155}
 .lg-ghost{background:rgba(15,118,110,.28);border:1px dashed #0f766e}
+/* version + update date, small in the corner under the legend, so a
+   bug report can name the build it happened on */
+.version{position:absolute;top:36px;left:8px;z-index:2;font-size:10.5px;font-weight:800;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 9px;pointer-events:none;opacity:.94;font-variant-numeric:tabular-nums;white-space:nowrap}
 .custom-ctl{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;align-items:flex-end;gap:5px;width:88px;z-index:3;pointer-events:none}
 .custom-btn,.save-btn{pointer-events:auto;width:88px;display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);background:var(--surface);opacity:.96;color:var(--ink);border-radius:999px;padding:5px 6px;font-weight:800;font-size:12px;cursor:pointer;min-height:32px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.10);touch-action:manipulation}
 .custom-btn.selected{background:var(--teal);color:#fff;border-color:var(--teal)}
@@ -83,19 +86,25 @@ svg{display:block}
 @media(prefers-color-scheme:dark){.preview-btn{color:#052e2b}}
 /* ===== Preview mode: every control disappears, the figure moves to the
    left edge and the right side lists the shoulder / elbow / hip / knee
-   angles in their joint colours, fixed (no operation). Tapping a
-   movement shows its 基本軸・移動軸・注意点 in a full-width bar below
-   the figure and the list, in a slightly larger font. */
-body.preview .legend,body.preview .custom-ctl,body.preview .bed-ctl,
+   angles in their joint colours, fixed. The figure itself can still be
+   dragged to change the viewing angle (orbit / tilt) only — joints and
+   zoom stay frozen. Tapping a movement shows its 基本軸・移動軸・注意点
+   in a full-width bar below the figure and the list, in a slightly
+   larger font. */
+body.preview .legend,body.preview .version,body.preview .custom-ctl,body.preview .bed-ctl,
 body.preview .axis-panel,body.preview .sim-cam-bar,
 body.preview .presets,body.preview .joint-panel{display:none!important}
-body.preview .sim-viewport{cursor:default}
+body.preview .sim-viewport{cursor:grab}
+body.preview .sim-viewport.grabbing{cursor:grabbing}
 .preview-panel{position:absolute;top:8px;right:8px;max-height:calc(100% - 16px);width:min(340px,57%);z-index:4;display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 2px 12px rgba(0,0,0,.14);text-align:left}
 .preview-panel[hidden]{display:none}
 .pv-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:0 0 auto}
 .pv-title{font-size:13px;font-weight:900;white-space:nowrap}
-.pv-exit{border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:999px;padding:4px 10px;font-weight:900;font-size:11.5px;cursor:pointer;min-height:30px;white-space:nowrap;touch-action:manipulation}
-.pv-exit:active{background:var(--teal);color:#fff;border-color:var(--teal)}
+/* プレビュー終了 sits in the space directly above the 基本軸・移動軸
+   bar, as one large full-width button (see .pv-bottom below) */
+.pv-exit{width:100%;border:1px solid var(--teal);background:var(--teal);color:#fff;border-radius:14px;padding:10px 16px;font-weight:900;font-size:16px;cursor:pointer;min-height:50px;white-space:nowrap;box-shadow:0 2px 12px rgba(0,0,0,.14);touch-action:manipulation}
+.pv-exit:active{filter:brightness(.94)}
+@media(prefers-color-scheme:dark){.pv-exit{color:#052e2b}}
 .pv-list{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:3px}
 .pv-group{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:900;margin-top:8px}
 .pv-group:first-child{margin-top:0}
@@ -106,10 +115,13 @@ body.preview .sim-viewport{cursor:default}
 /* 基本軸・移動軸・注意点 live outside the joint-list frame: a bar
    spanning almost the full width of the stage, a little below the
    figure and the list, with slightly larger type for readability.
-   Its measured height is reserved in updateProjection, so the figure
-   and the list shrink to fit above it instead of sliding under it. */
-.pv-axis{--move:#b45309;display:none;position:absolute;left:6px;right:6px;bottom:6px;z-index:4;border:1.5px solid var(--c,var(--line));border-radius:14px;padding:10px 14px 11px;background:var(--surface);box-shadow:0 2px 12px rgba(0,0,0,.14);text-align:left}
-body.preview .pv-axis{display:block}
+   The large プレビュー終了 button sits in the space directly above
+   that bar; both are stacked in .pv-bottom, whose measured height is
+   reserved in updateProjection, so the figure and the list shrink to
+   fit above them instead of sliding underneath. */
+.pv-bottom{display:none;position:absolute;left:6px;right:6px;bottom:6px;z-index:4;flex-direction:column;gap:6px}
+body.preview .pv-bottom{display:flex}
+.pv-axis{--move:#b45309;border:1.5px solid var(--c,var(--line));border-radius:14px;padding:10px 14px 11px;background:var(--surface);box-shadow:0 2px 12px rgba(0,0,0,.14);text-align:left}
 @media(prefers-color-scheme:dark){.pv-axis{--move:#fbbf24}}
 .pv-axis .tab-dot{background:var(--c,var(--teal))}
 .pv-axis .axis-title{font-size:15px}
@@ -143,6 +155,101 @@ body.preview .pv-axis{display:block}
 .arow-val{font-size:13.5px;font-weight:900;color:var(--c,var(--ink));width:98px;flex:0 0 auto;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;border-radius:7px;padding:1px 4px}
 .arow-val.in-range{color:var(--teal);background:var(--teal-light)}
 @media(max-width:480px){.preset-btn{font-size:11.5px;padding:5px 1px;min-height:30px}.joint-tab{font-size:12px;padding:5px 4px;min-height:31px}.arow-name{width:112px;font-size:12px}.arow-val{width:88px;font-size:12.5px}}
+
+/* ===== Landscape (rotated) layout =====
+   Portrait keeps the one-column stack above exactly as it was. Turned
+   sideways, the figure frame takes the whole left half at full height
+   and everything that used to sit under it — position presets, joint
+   tabs, sliders — moves into the right half: presets wrap 4 + 3, tabs
+   stay 3 + 3, and the slider rows stretch to share the height left
+   over (capped, then centred, so a 2-slider joint does not turn into
+   two cavernous rows). The overlays inside the figure frame (legend,
+   customs, bed rotation, axis panel, camera bar) stay with the figure;
+   on a short landscape phone they compact so the custom stack clears
+   the axis panel instead of sliding under it.
+   Preview already had the figure on the left and the angle list on
+   the right, so in landscape its frame spans the full width and the
+   list, プレビュー終了 button and 基本軸 bar stack in the right half,
+   leaving the figure the full height of the left half (updateProjection
+   matches this with its pvSide case). */
+@media(orientation:landscape){
+  .app{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:8px;row-gap:6px;
+    padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+  .stage{grid-column:1;grid-row:1/-1;min-height:0}
+  .presets{grid-column:2;grid-row:1;flex-wrap:wrap;gap:6px}
+  .preset-btn{flex:1 1 21%;min-height:38px;font-size:13px;padding:6px 2px}
+  .preset-btn:first-child{flex-grow:1}
+  .joint-panel{grid-column:2;grid-row:2;min-height:0;gap:7px}
+  .joint-tabs{gap:6px}
+  .joint-tab{flex:1 1 30%;min-height:40px;font-size:13px}
+  .sliders{flex:1 1 auto;min-height:0;gap:6px;justify-content:center}
+  .arow{flex:1 1 0;min-height:38px;max-height:64px}
+  body.preview .stage{grid-column:1/-1}
+  body.preview .preview-panel{width:calc(50% - 14px)}
+  body.preview .pv-bottom{left:calc(50% + 6px);right:8px}
+}
+/* short landscape (a rotated phone): compact the figure-frame overlays.
+   The custom stack turns its zoom column into one row (+ ×n −) with the
+   preview button under it, which keeps the whole stack above the axis
+   panel; bed / axis / camera bars slim down to match. */
+@media(orientation:landscape) and (max-height:520px){
+  .custom-ctl{width:108px;gap:4px}
+  .custom-btn,.save-btn,.preview-btn{width:108px;min-height:28px;font-size:11.5px;padding:4px 6px}
+  .save-btn{margin-top:5px}
+  .custom-hint{width:108px}
+  .zoom-ctl{flex-direction:row;flex-wrap:wrap;width:108px;gap:4px;margin-top:4px}
+  .zoom-btn{width:32px;height:32px;font-size:20px}
+  .zoom-level{min-width:36px;font-size:10px;padding:2px 0}
+  .preview-btn{margin-top:0}
+  .bed-ctl{bottom:44px;padding:6px 9px 7px}
+  .bed-row{min-height:24px}
+  .bed-row input[type=range]{height:22px}
+  .axis-panel{bottom:44px;min-height:0;padding:5px 8px 6px}
+  .axis-title{font-size:11px}
+  .axis-row{font-size:10px}
+  .sim-cam-bar{bottom:6px}
+  .cam-btn{min-height:30px;font-size:11.5px;padding:5px 4px}
+}
+/* narrow landscape: the figure frame is only half of an already small
+   width, so the bed panel and legend trim down to leave the axis panel
+   a readable width, and the right half's slider rows tighten. */
+@media(orientation:landscape) and (max-width:760px){
+  .legend{font-size:10px;gap:4px;padding:3px 8px}
+  .legend i{width:12px}
+  .bed-ctl{width:158px;padding:6px 8px 7px}
+  .bed-row{gap:5px}
+  .bed-row input[type=range]{min-width:32px}
+  .bed-val{width:56px;font-size:10.5px}
+  .axis-panel{left:174px}
+  .preset-btn{font-size:12px;min-height:34px}
+  .joint-tab{font-size:12px;min-height:36px;padding:5px 4px}
+  .arow{gap:6px;padding:2px 9px}
+  .arow-name{width:108px;font-size:12px}
+  .arow input[type=range]{min-width:40px}
+  .arow-val{width:84px;font-size:12.5px}
+}
+@media(orientation:landscape) and (max-width:620px){
+  .arow-name{width:96px;font-size:11.5px}
+  .arow-val{width:76px;font-size:12px}
+}
+/* very short landscape: shrink the right half's buttons a touch so the
+   sliders keep a usable height instead of being squeezed out */
+@media(orientation:landscape) and (max-height:340px){
+  .preset-btn{min-height:30px;font-size:12px}
+  .joint-tab{min-height:32px;font-size:12px}
+  .arow{min-height:32px}
+  .arow input[type=range]{height:24px}
+}
+/* tall landscape (tablet / desktop): the right half has height to
+   spare, so its controls grow instead of huddling at the top */
+@media(orientation:landscape) and (min-height:600px){
+  .preset-btn{min-height:48px;font-size:15px}
+  .joint-tab{min-height:50px;font-size:15px}
+  .arow{max-height:96px;padding:4px 16px}
+  .arow-name{font-size:15px;width:138px}
+  .arow input[type=range]{height:36px}
+  .arow-val{font-size:16px;width:112px}
+}
 </style>
 </head>
 <body>
@@ -176,6 +283,7 @@ body.preview .pv-axis{display:block}
         </svg>
       </div>
       <span class="legend"><i class="lg-front"></i>前面<i class="lg-back"></i>背面<i class="lg-ghost"></i>ベッド貫通部</span>
+      <span class="version" aria-label="バージョン41、2026年12月14日更新">v41・2026-12-14更新</span>
       <div class="custom-ctl" aria-label="カスタム肢位の保存と呼び出し">
         <button class="custom-btn" data-slot="1" type="button" aria-pressed="false">カスタム1<span class="slot-dot" aria-hidden="true"></span></button>
         <button class="custom-btn" data-slot="2" type="button" aria-pressed="false">カスタム2<span class="slot-dot" aria-hidden="true"></span></button>
@@ -201,14 +309,17 @@ body.preview .pv-axis{display:block}
         <div class="axis-note" id="axisNote"></div>
       </div>
       <aside class="preview-panel" id="previewPanel" hidden aria-label="プレビュー：肩関節・肘関節・股関節・膝関節の角度一覧">
-        <div class="pv-head"><span class="pv-title">角度一覧</span><button class="pv-exit" id="previewExit" type="button">プレビュー終了</button></div>
+        <div class="pv-head"><span class="pv-title">角度一覧</span></div>
         <div class="pv-list" id="previewList"></div>
       </aside>
-      <div class="pv-axis" id="previewAxis" aria-live="polite" aria-label="選択した可動域の基本軸・移動軸・注意点">
-        <div class="axis-title"><span class="tab-dot" aria-hidden="true"></span><span id="pvAxisName"></span></div>
-        <div class="axis-row"><span class="axis-k">基本軸</span><span id="pvAxisBase"></span></div>
-        <div class="axis-row"><span class="axis-k move">移動軸</span><span id="pvAxisMove"></span></div>
-        <div class="axis-note"><span class="pv-note-k">注意点</span><span id="pvAxisNote"></span></div>
+      <div class="pv-bottom" id="previewBottom">
+        <button class="pv-exit" id="previewExit" type="button">プレビュー終了</button>
+        <div class="pv-axis" id="previewAxis" aria-live="polite" aria-label="選択した可動域の基本軸・移動軸・注意点">
+          <div class="axis-title"><span class="tab-dot" aria-hidden="true"></span><span id="pvAxisName"></span></div>
+          <div class="axis-row"><span class="axis-k">基本軸</span><span id="pvAxisBase"></span></div>
+          <div class="axis-row"><span class="axis-k move">移動軸</span><span id="pvAxisMove"></span></div>
+          <div class="axis-note"><span class="pv-note-k">注意点</span><span id="pvAxisNote"></span></div>
+        </div>
       </div>
       <div class="sim-cam-bar">
         <button class="cam-btn" data-cam="top" type="button">真上から</button>
@@ -265,7 +376,12 @@ var AXES=[
  /* 肩内転は主表では0°、その他の検査法（肩20°／45°屈曲位・立位）で0–75°。
     新しいスライダーは増やさず、既存の外転／内転スライダーの負方向で設定する */
  {key:'shAbd',group:'shoulder',name:'外転／内転',min:-75,max:180,pos:'外転',neg:'内転',zero:'中立',targetLo:0,targetHi:30},
- {key:'shRot',group:'shoulder',name:'外旋／内旋',min:-80,max:60,pos:'外旋',neg:'内旋',zero:'中立',targetLo:15,targetHi:25},
+ /* 肩回旋の可動範囲は測定法で変わる（主法 外旋60°／内旋80°、肩90°外転位の
+    その他の検査法 外旋90°／内旋70°）が、スライダーの目盛り自体は両法の
+    合併範囲 −80〜90° に固定する。目盛りを切り替えると角度が同じでも
+    つまみ位置だけが跳び、横の数値と食い違って見えるため。実際に設定
+    できる範囲は axisLimits / clampV が測定法どおりに制限する */
+ {key:'shRot',group:'shoulder',name:'外旋／内旋',min:-80,max:90,pos:'外旋',neg:'内旋',zero:'中立',targetLo:15,targetHi:25},
  {key:'shHoriz',group:'shoulder',name:'水平屈曲／伸展',min:-30,max:135,pos:'水平屈曲',neg:'水平伸展',zero:'中立'},
  {key:'elbow',group:'elbow',name:'肘 屈曲／伸展',min:-5,max:145,pos:'屈曲',neg:'伸展',zero:'伸展位',targetLo:85,targetHi:95},
  {key:'forearm',group:'elbow',name:'前腕 回外／回内',min:-90,max:90,pos:'回外',neg:'回内',zero:'中間位',targetLo:-5,targetHi:5},
@@ -343,7 +459,9 @@ var simViewport=document.getElementById('simViewport');
 function defOf(k){for(var i=0;i<AXES.length;i++)if(AXES[i].key===k)return AXES[i];return null}
 /* Shoulder rotation range itself is linked to abduction: the main method
    (upper arm against the trunk) is 外旋0–60°／内旋0–80°, while the
-   alternative method at 90° abduction is 外旋0–90°／内旋0–70°. */
+   alternative method at 90° abduction is 外旋0–90°／内旋0–70°.
+   This limits the VALUE only; the slider track keeps one fixed scale
+   (see AXES) so the thumb never jumps without the angle changing. */
 function axisLimits(k){
   var d=defOf(k);
   if(k==='shRot'&&S.shAbd>=90)return{min:-70,max:90};
@@ -494,7 +612,9 @@ function camScreenAz(){
 var zoom=1,zoomTarget=1,zoomAnim=null,ZOOM_MAX=3.5;
 /* Preview mode (プレビュー button under −): all controls hidden, the
    figure shifted to the left edge, angles frozen and listed on the
-   right. No orbiting, zooming or joint dragging while it is on. */
+   right. Dragging the figure still orbits / tilts the camera — the
+   viewing angle is the one thing that can change — but there is no
+   zooming or joint dragging while it is on. */
 var PREVIEW=false;
 function v3(x,y,z){return{x:x,y:y,z:z}}
 function vadd(a,b){return v3(a.x+b.x,a.y+b.y,a.z+b.z)}
@@ -825,13 +945,18 @@ function updateProjection(){
   /* Preview: the figure fits the strip left of the angle panel
      (its measured width, so CSS and projection stay in step) and
      centres vertically above the full-width 基本軸 bar at the bottom
-     (its measured height, which varies with the tapped movement's
-     text). The angle panel's height is capped to the same space so
-     the list scrolls instead of sliding under the bar. */
+     and the large プレビュー終了 button directly above it (their
+     measured height, which varies with the tapped movement's text).
+     The angle panel's height is capped to the same space so the list
+     scrolls instead of sliding under the button or the bar.
+     In landscape the list, button and bar stack in the right half
+     instead (see the landscape CSS), so the figure keeps the full
+     height of the left half and only the list is capped above the bar. */
   var panelEl=document.getElementById('previewPanel');
-  var axisEl=document.getElementById('previewAxis');
+  var axisEl=document.getElementById('previewBottom');
   var axisH=PREVIEW&&axisEl?axisEl.offsetHeight:0;
-  var figH=PREVIEW?Math.max(120,H-axisH-22):H;
+  var pvSide=PREVIEW&&window.matchMedia&&window.matchMedia('(orientation: landscape)').matches;
+  var figH=PREVIEW?(pvSide?H:Math.max(120,H-axisH-22)):H;
   if(PREVIEW&&panelEl)panelEl.style.maxHeight=(H-axisH-22)+'px';
   var figW=PREVIEW?Math.max(110,W-(panelEl?panelEl.offsetWidth:0)-24):W;
   var availW=PREVIEW?figW:Math.max(120,W-16);
@@ -849,7 +974,7 @@ function updateProjection(){
                    :Math.min(availW/(maxX-minX),availH/(maxY-minY),availW/524)*0.8;
   PROJ={r:r,d:d,o:o,C:C,scale:scale,W:W,H:H,
         cx:(PREVIEW?8+figW/2:W/2)-scale*(minX+maxX)/2,
-        cy:(PREVIEW?(H-axisH-6)/2:(18+(H-46))/2)-scale*(minY+maxY)/2};
+        cy:(PREVIEW?(pvSide?H/2:(H-axisH-6)/2):(18+(H-46))/2)-scale*(minY+maxY)/2};
   /* Reserve the band above the head for the fixed live readout
      (pill bottom ~66): if the projected bed + figure would rise into
      it — short stage, tilted bed, diagonal orbit — shift it down, and
@@ -1148,7 +1273,38 @@ var GROUP_JOINTS={neck:['neck'],shoulder:['shoulder'],elbow:['elbow'],
  wrist:['wrist'],hip:['hip'],knee:['knee','ankle']};
 var activeAxis='shFlex';
 
+/* Slider thumbs and the numeric value beside each slider, synced from S
+   for EVERY axis — including axes a linkage just moved and axes whose
+   row is currently hidden behind another joint tab. This runs on its
+   own, immediately after a manual change (slider input / handle drag)
+   and again at the start of renderSim, so a linked value is reflected
+   in real time even before the figure finishes redrawing; selectGroup
+   also re-runs it after unhiding rows, so a value that changed while
+   its row was hidden is repainted when the tab is opened. */
+function syncAngleUI(){
+  AXES.forEach(function(d){
+    var val=document.getElementById('val-'+d.key);
+    if(val){
+      var text=fmtVal(d.key,S[d.key]);
+      if(val.textContent!==text)val.textContent=text;
+      val.classList.toggle('in-range',d.targetLo!==undefined&&S[d.key]>=d.targetLo&&S[d.key]<=d.targetHi);
+    }
+    var sl=document.getElementById('slider-'+d.key);
+    if(sl){
+      /* Never rewrite a slider's min/max here: rescaling the track
+         moves the thumb even when the angle itself did not change
+         (shoulder rotation crossing abduction 90° used to jump the
+         thumb while the value beside it stayed 内旋70°), so thumb
+         and number looked out of sync. Every slider's scale is fixed
+         (see the shRot note in AXES); a linkage that really changes
+         an angle moves thumb and number together via S. */
+      if(Number(sl.value)!==S[d.key])sl.value=S[d.key];
+    }
+  });
+}
+
 function renderSim(){
+  syncAngleUI();
   updateProjection();
   var P=computePoints(),T=P.T;
   /* front vectors point at the belly in every pose (down at the mattress
@@ -1345,22 +1501,6 @@ function renderSim(){
   bg.setAttribute('width',bb.width+18);
   bg.setAttribute('height',bb.height+8);
   }
-  AXES.forEach(function(d){
-    var val=document.getElementById('val-'+d.key);
-    if(val){
-      val.textContent=fmtVal(d.key,S[d.key]);
-      var v=S[d.key];
-      val.classList.toggle('in-range',d.targetLo!==undefined&&v>=d.targetLo&&v<=d.targetHi);
-    }
-    var sl=document.getElementById('slider-'+d.key);
-    if(sl){
-      /* shoulder rotation limits follow abduction (see axisLimits) */
-      var lim=axisLimits(d.key);
-      if(Number(sl.min)!==lim.min)sl.min=lim.min;
-      if(Number(sl.max)!==lim.max)sl.max=lim.max;
-      if(Number(sl.value)!==S[d.key])sl.value=S[d.key];
-    }
-  });
   updateAxisPanel();
 }
 
@@ -1388,7 +1528,10 @@ AXES.forEach(function(d){
   row.querySelector('input').addEventListener('input',function(e){
     /* linkage fires on every boundary crossing, in either direction,
        and not at all within a zone (see setAxisManual) */
-    setAxisManual(d.key,Number(e.target.value));activeAxis=d.key;setCustomPose();renderSim();
+    setAxisManual(d.key,Number(e.target.value));activeAxis=d.key;setCustomPose();
+    /* reflect any linked axis in its slider and beside-slider value
+       right away, before the figure redraw */
+    syncAngleUI();renderSim();
   });
 });
 function selectGroup(id){
@@ -1397,6 +1540,9 @@ function selectGroup(id){
   renderSim();
   tabsEl.querySelectorAll('.joint-tab').forEach(function(b){b.classList.toggle('active',b.dataset.id===id)});
   listEl.querySelectorAll('.arow').forEach(function(r){r.style.display=(r.dataset.group===id)?'':'none'});
+  /* values that a linkage changed while their row was hidden are
+     synced again now that the row is shown */
+  syncAngleUI();
 }
 
 /* ===== Presets ===== */
@@ -1698,15 +1844,15 @@ simViewport.addEventListener('pointerup',endPointer,true);
 simViewport.addEventListener('pointercancel',endPointer,true);
 var camDrag=null;
 simViewport.addEventListener('pointerdown',function(e){
-  if(PREVIEW)return;
+  if(camDrag)return; /* one orbiting finger at a time */
   if(e.target.closest&&e.target.closest('.handle'))return;
-  if(e.target.closest&&e.target.closest('button,.bed-ctl'))return;
-  camDrag={x:e.clientX,y:e.clientY};
+  if(e.target.closest&&e.target.closest('button,.bed-ctl,.preview-panel,.pv-bottom'))return;
+  camDrag={id:e.pointerId,x:e.clientX,y:e.clientY};
   simViewport.classList.add('grabbing');
   try{simViewport.setPointerCapture(e.pointerId)}catch(err){}
 });
 simViewport.addEventListener('pointermove',function(e){
-  if(!camDrag)return;
+  if(!camDrag||e.pointerId!==camDrag.id)return;
   var dx=e.clientX-camDrag.x,dy=e.clientY-camDrag.y;
   camDrag.x=e.clientX;camDrag.y=e.clientY;
   /* vertical drag tilts between straight above and bed level */
@@ -1725,7 +1871,8 @@ simViewport.addEventListener('pointermove',function(e){
   }
   applyCam();
 });
-function endCam(){
+function endCam(e){
+  if(camDrag&&e&&e.pointerId!==camDrag.id)return;
   camDrag=null;simViewport.classList.remove('grabbing');
   camAz=normAz(camAz); /* same view, keeps the azimuth from growing */
 }
@@ -1793,7 +1940,7 @@ simSvg.querySelectorAll('.handle').forEach(function(h){
       });
     });
     if(best)activeAxis=best;
-    setCustomPose();renderSim();
+    setCustomPose();syncAngleUI();renderSim();
   });
   function endDrag(){
     if(drag)DRAG_AXES[drag.joint].forEach(function(m){
@@ -1808,11 +1955,13 @@ simSvg.querySelectorAll('.handle').forEach(function(h){
    The プレビュー button (under −) hides every control, shifts the
    figure to the left edge and lists the current shoulder / elbow /
    hip / knee angles in order, in their joint colours. The angles are
-   frozen — no sliders, handles, orbiting or zoom — and tapping a
+   frozen — no sliders, handles or zoom — but dragging the figure
+   still changes the viewing angle (the camera drag above stays live,
+   minus the list and the bottom bar). Tapping a
    movement shows its 基本軸・移動軸・注意点 in the full-width bar
    below the figure and the list, outside the joint-list frame.
-   プレビュー終了 (top of the panel, out of the figure's way) returns
-   to the normal UI with the pose untouched. */
+   プレビュー終了 is the large button in the space directly above
+   that bar; it returns to the normal UI with the pose untouched. */
 var PREVIEW_GROUPS=[
  {joint:'shoulder',name:'肩関節',keys:['shFlex','shAbd','shRot','shHoriz']},
  {joint:'elbow',name:'肘関節',keys:['elbow']},
